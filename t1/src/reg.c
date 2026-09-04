@@ -20,7 +20,7 @@ Reg create_reg(){
 
 
 // Escreve registro em disco 
-// Obs: fptr tem que estar já apontando para onde queremos escrever, e irá voltar apontando para depois do que for escrito!!!
+// Obs: fptr tem que estar já apontando para o início do registro, e irá voltar apontando para o primeiro byte do próximo registro!!!
 int write_reg(const Reg* reg, FILE* fptr){
 
     if (fptr == NULL)
@@ -37,8 +37,26 @@ int write_reg(const Reg* reg, FILE* fptr){
 }
 
 
+// Escreve metadados do registro (removido, pilha_RRN) em disco 
+// Obs: fptr tem que estar já apontando para o início do registro, e irá voltar apontando para o primeiro byte do próximo registro!!!
+int write_reg_metadata(const Reg* reg, FILE* fptr){
+
+    if (fptr == NULL)
+    return something_went_wrong(FILE_ERROR, "write_reg_metadata", 1);
+
+    fwrite(&(reg->rem), CHAR_SIZE, 1, fptr);
+    fwrite(&(reg->stack), INT_SIZE, 1, fptr);
+
+    // Pula os campos e deixa o fptr apontando pro próximo registro
+    int next_record_ByOf = 3*INT_SIZE + CHAR_SIZE;
+    fseek(fptr, next_record_ByOf, SEEK_CUR);
+
+    return OK;
+}
+
+
 // Lê registro do disco
-// Obs: fptr tem que estar já apontando para onde queremos ler, e irá voltar apontando para depois do que foi lido!!!
+// Obs: fptr tem que estar já apontando para o início do registro, e irá voltar apontando para o primeiro byte do próximo registro!!!
 int read_reg(Reg* reg, int ignore_rem, FILE* fptr){
 
     if (fptr == NULL)
