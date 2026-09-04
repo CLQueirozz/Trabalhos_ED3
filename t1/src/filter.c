@@ -5,8 +5,8 @@
 #include "filter.h"
 
 
-// Converte uma unica clausula do select "nomeCampo valorCampo" em um struct Filter
-int select_to_filter(Filter* filter, const char* field, const char* value){
+// Converte uma unica condição do filtro "nomeCampo valorCampo" em um struct Condition
+int field_value_to_condition(Condition* condition, const char* field, const char* value){
 
     int is_char = 0;
     int field_name_wrong = 1;
@@ -14,30 +14,30 @@ int select_to_filter(Filter* filter, const char* field, const char* value){
 
     if (strcmp(field, IDPOPS_str) == 0){
         field_name_wrong = 0;
-        filter->field = IDPOPS_ByOf;
+        condition->field = IDPOPS_ByOf;
     }
     else if (strcmp(field, IDPOPSCONN_str) == 0) {
         field_name_wrong = 0;
-        filter->field = IDPOPSCONN_ByOf;
+        condition->field = IDPOPSCONN_ByOf;
     }
     else if (strcmp(field, SPEED_str) == 0) {
         field_name_wrong = 0;
-        filter->field = SPEED_ByOf;
+        condition->field = SPEED_ByOf;
     }
     else if (strcmp(field, UNIT_str) == 0){
         field_name_wrong = 0;
         is_char = 1;
-        filter->field = UNIT_ByOf;
+        condition->field = UNIT_ByOf;
 
-        if (is_null == 0) filter->value = NULL_CHAR - '\0';
-        else filter->value = value[1] - '\0';
+        if (is_null == 0) condition->value = NULL_CHAR - '\0';
+        else condition->value = value[1] - '\0';
     }
 
-    if (field_name_wrong == 1) return something_went_wrong(USER_ERROR, "select_to_filter", 10);
+    if (field_name_wrong == 1) return something_went_wrong(USER_ERROR, "condition_to_condition", 10);
 
     if (is_char == 0){
-        if (is_null == 0) filter->value = NULL_INT;
-        else filter->value = atoi(value);
+        if (is_null == 0) condition->value = NULL_INT;
+        else condition->value = atoi(value);
     }
 
     return OK;
@@ -45,19 +45,18 @@ int select_to_filter(Filter* filter, const char* field, const char* value){
 }
 
 
-// Converte as clausulas do select (m1 nomeCampo1 valorCampo1 ... nomeCampo_m1 valorCampo_m1) em um struct Select
-int build_filters(Select* select, char* command){
+// Converte as m1 condições do select (m1 nomeCampo1 valorCampo1 ... nomeCampo_m1 valorCampo_m1) em um struct Filter
+int build_filter(Filter* filter, char* command){
     
     char *token = strtok(command, " ");
-    int m_fields = atoi(token);    // Quantas clausulas
+    int m_conditions = atoi(token);    // Quantas condições
 
-    select->filters = malloc(m_fields*sizeof(Filter));
+    filter->conditions = malloc(m_conditions*sizeof(Condition));
 
-    if (select->filters == NULL)
-        return something_went_wrong(MEMORY_ERROR, "build_filters", 10);    
+    if (filter->conditions == NULL)
+        return something_went_wrong(MEMORY_ERROR, "build_filter", 10);    
 
-
-    select->m_fields = m_fields;
+    filter->m_conditions = m_conditions;
 
     char field[20];
     char value[10];
@@ -66,7 +65,7 @@ int build_filters(Select* select, char* command){
     int filter_result;
     int i = 0;
 
-    while((token != NULL) && (i < m_fields)){
+    while((token != NULL) && (i < m_conditions)){
 
         strcpy(field, token);
 
@@ -74,8 +73,8 @@ int build_filters(Select* select, char* command){
         strcpy(value, token);
         value[strcspn(value, "\n")] = '\0';  // Tira o \n do fgets
 
-        filter_result = select_to_filter(&(select->filters[i]), field, value);
-        if (filter_result >= ERROR) return something_went_wrong(ERROR, "build_filters", 20);
+        filter_result = field_value_to_condition(&(filter->conditions[i]), field, value);
+        if (filter_result >= ERROR) return something_went_wrong(ERROR, "build_filter", 20);
 
         token = strtok(NULL, " ");  // Nome do campo i+1, pode ser que não exista mais
 
@@ -86,49 +85,55 @@ int build_filters(Select* select, char* command){
 }
 
 
-// Verifica se um registro bate com todos os filtros especificados no SELECT
-int reg_matches_filter(const Select* filters, const Reg* reg){
-    int field;
-    int value;
-    for (int i = 0; i < filters->m_fields; i++){
+// Verifica se um registro bate com todos as condições especificadas no filtro
+int reg_matches_filter(const Filter* filter, const Reg* reg){
+    int condition_field;
+    int condition_value;
+    for (int i = 0; i < filter->m_conditions; i++){
 
-        field = filters->filters[i].field;
-        value = filters->filters[i].value;
+        condition_field = filter->conditions[i].field;
+        condition_value = filter->conditions[i].value;
         
-        /*
-        printf("i: %d ======================\nRegistro: ", i);
-        print_reg(reg);
-        printf("Filtro: byteOffset: %d, value: %d\n\n", field, value);
-        */
-
-        
-        switch (field){
+        switch (condition_field){
             case IDPOPS_ByOf:
-                if (reg->idPoPs != value) return NOT_MATCH;
+                if (reg->idPoPs != condition_value) return NOT_MATCH;
                 break;
             
             case IDPOPSCONN_ByOf:
-                if (reg->idPopsConn != value) return NOT_MATCH;
+                if (reg->idPopsConn != condition_value) return NOT_MATCH;
                 break;
 
             case SPEED_ByOf:
-                if (reg->speed != value) return NOT_MATCH;
+                if (reg->speed != condition_value) return NOT_MATCH;
                 break;
 
             case UNIT_ByOf:
-                if (reg->unit != value) return NOT_MATCH;
-                break;
-                
+                if (reg->unit != condition_value) return NOT_MATCH;
+                break;        
         }
-
     }
-
     return MATCH;
-
 }
 
+// Printa uma condição de filtro (para debug)
+void print_condition(const Condition* condition){
+    printf("{field: %d, ", condition->field);
+
+    if (condition->field != UNIT_ByOf) printf("value: %d}, ", condition->value);
+    else printf("value: %c}, ", condition->value);
+}
+
+
+// Printa um filtro (para debug)
+void print_filter(const Filter* filter){
+    printf("{m: %d, conditions: [", filter->m_conditions);
+    for (int i = 0; i < filter->m_conditions; i++) print_condition(&(filter->conditions[i]));
+    printf("]}");
+}
+
+
 // Libera os filtros
-void free_filters(Select* filters, const int n_selects){
-    for (int i = 0; i < n_selects; i++) free(filters[i].filters);
+void free_filters(Filter* filters, const int n_filters){
+    for (int i = 0; i < n_filters; i++) free(filters[i].conditions);
     free(filters);
 }

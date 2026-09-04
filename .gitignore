@@ -3,6 +3,7 @@
 
 # Executables
 *.exe
+*.zip
 
 # Binários
 *.bin

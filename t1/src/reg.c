@@ -8,12 +8,12 @@
 // Reg default
 Reg create_reg(){
     Reg reg;
-    reg.rem = 0;
-    reg.stack = -1;
-    reg.idPoPs = -1;
-    reg.idPopsConn = -1;
-    reg.speed = -1;
-    reg.unit = '$';
+    reg.rem = '0';
+    reg.stack = NULL_INT;
+    reg.idPoPs = NULL_INT;
+    reg.idPopsConn = NULL_INT;
+    reg.speed = NULL_INT;
+    reg.unit = NULL_CHAR;
 
     return reg;
 }
@@ -66,6 +66,8 @@ int read_reg(Reg* reg, int ignore_rem, FILE* fptr){
 
     // Se é para ignorar os removidos, retorna com flag de vazio
     if (ignore_rem == 1 && reg->rem == '1'){
+        int jump = 4*INT_SIZE + CHAR_SIZE;
+        fseek(fptr, jump, SEEK_CUR);    // Pula para o primeiro byte do próximo registro
         return OK_EMPTY;
     }
 
@@ -82,16 +84,16 @@ int read_reg(Reg* reg, int ignore_rem, FILE* fptr){
 // Printa o registro para tela
 void print_reg(const Reg* reg){
 
-    if (reg->idPoPs == -1) printf("%s ", NULO_str);
+    if (reg->idPoPs == NULL_INT) printf("%s ", NULO_str);
     else printf("%d ", reg->idPoPs);
 
-    if (reg->idPopsConn == -1) printf("%s ", NULO_str);
+    if (reg->idPopsConn == NULL_INT) printf("%s ", NULO_str);
     else printf("%d ", reg->idPopsConn);
 
-    if (reg->speed == -1) printf("%s ", NULO_str);
+    if (reg->speed == NULL_INT) printf("%s ", NULO_str);
     else printf("%d ", reg->speed);
 
-    if (reg->unit == '$') printf("%s ", NULO_str);
+    if (reg->unit == NULL_CHAR) printf("%s ", NULO_str);
     else printf("\"%c\"\n", reg->unit);
 
 }

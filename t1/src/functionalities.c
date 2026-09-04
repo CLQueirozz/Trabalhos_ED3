@@ -24,70 +24,80 @@ int func1(){
     if (fptr_csv == NULL)
         return something_went_wrong(FILE_ERROR, "func1", 20);
 
-    token = strtok(NULL, " ");  // Nome do arquivo bin
+    token = strtok(NULL, "\n");  // Nome do arquivo bin
     char *filename_bin = malloc((strlen(token)+1)*sizeof(char));
     if (filename_bin == NULL) 
         return something_went_wrong(MEMORY_ERROR, "func1", 30);
 
     strcpy(filename_bin, token);
-    filename_bin[strcspn(filename_bin, "\n")] = '\0'; // Tira o \n do fgets
     FILE* fptr_bin = fopen(filename_bin, "wb");
-    free(filename_bin);
 
-    if (fptr_bin == NULL)
+    if (fptr_bin == NULL){
+        free(filename_bin);
         return something_went_wrong(FILE_ERROR, "func1", 40);
+    }
 
     // Já escreve o Header no arquivo binário e marca como inconsistente
-    Header header = create_header(0);
-    if (write_header(&header, fptr_bin) >= ERROR)
+    Header header = create_header('0');
+    if (write_header(&header, fptr_bin) >= ERROR){
+        free(filename_bin);
         return something_went_wrong(ERROR, "func1", 50);
+    }
 
     // Lê o csv
     char buffer[80];
     char* ptr;
+    int write_result;
     Reg reg = create_reg();
     fgets(buffer, 78, fptr_csv);    // Linha de cabeçalho do csv
 
     while (fgets(buffer, 78, fptr_csv) != NULL){
         ptr = buffer;
 
-        token = strsep(&ptr, ";");
+        token = strsep(&ptr, ",");
         if (token != NULL)  {
             if (*token == '\0') reg.idPoPs = NULL_INT;
             else reg.idPoPs = atoi(token);
-        }else return something_went_wrong(ERROR, "func1", 60);
+        }else {free(filename_bin); return something_went_wrong(ERROR, "func1", 60);}
 
-        token = strsep(&ptr, ";");
+        token = strsep(&ptr, ",");
         if (token != NULL)  {
             if (*token == '\0') reg.idPopsConn = NULL_INT;
             else reg.idPopsConn = atoi(token);
-        }else return something_went_wrong(ERROR, "func1", 70);
+        }else {free(filename_bin); return something_went_wrong(ERROR, "func1", 70);}
 
-        token = strsep(&ptr, ";");
+        token = strsep(&ptr, ",");
         if (token != NULL)  {
             if (*token == '\0') reg.speed = NULL_INT;
             else reg.speed = atoi(token);
-        }else return something_went_wrong(ERROR, "func1", 80);
+        }else {free(filename_bin); return something_went_wrong(ERROR, "func1", 80);}
 
-        token = strsep(&ptr, ";");
+        token = strsep(&ptr, "\n");
         if (token != NULL)  {
             if (*token == '\0') reg.unit = NULL_CHAR;
             else reg.unit = token[0];
-        }else return something_went_wrong(ERROR, "func1", 90);
+        }else {free(filename_bin); return something_went_wrong(ERROR, "func1", 90);}
 
-        write_reg(&reg, fptr_bin);  // Escreve o registro em disco
+        write_result = write_reg(&reg, fptr_bin);  // Escreve o registro em disco
+        if (write_result >= ERROR) {
+            free(filename_bin);
+            return something_went_wrong(ERROR, "func1", 100);
+        }
+        
         header.next++;  // Atualiza o proximo RRN disponivel
     }
 
-    header.status = 1;
-
+    header.status = '1';
+    header.pair_count = header.next;
     write_header(&header, fptr_bin);    // Atualiza o cabecalho
 
     fclose(fptr_csv);
     fclose(fptr_bin);
 
-    // Retorna OK
-    return OK;
+    BinarioNaTela(filename_bin);
+    free(filename_bin);
+
+    return OK;  // Retorna OK
 }
 
 
@@ -99,6 +109,7 @@ int func2(){
 
     char *filename_bin = malloc((strlen(token))*sizeof(char));
     strcpy(filename_bin, token);
+    filename_bin[strcspn(filename_bin, "\n")] = '\0'; // Tira o \n do fgets
 
     // Abre o arquivo e lê o header
     FILE* fptr = fopen(filename_bin, "rb");
@@ -134,8 +145,7 @@ int func2(){
     if (found_record == 0) printf("%s", NO_RECORDS);    
     fclose(fptr);
 
-    // Retorna OK
-    return OK;
+    return OK;  // Retorna OK
 }
 
 
@@ -167,21 +177,28 @@ int func3(){
     // Percorre as n buscas e guarda os filtros
     char buffer[200];
     int i = 0;
-    Select* selects = malloc(n_selects*sizeof(Select));
+    Filter* filters = malloc(n_selects*sizeof(Filter));
 
-    if (selects == NULL) 
+    if (filters == NULL) 
         return something_went_wrong(MEMORY_ERROR, "func3", 40);
 
     int filter_result;
 
     while((i < n_selects) && (fgets(buffer, 198, stdin) != NULL)){
-        filter_result = build_filters(&(selects[i]), buffer);
+        if (DEBUG >= SHOW_FEW) printf("\nComando[%d]: %s", i+1, buffer);
+
+        filter_result = build_filter(&(filters[i]), buffer);
         if(filter_result >= ERROR){
             fclose(fptr);
-            free_filters(selects, n_selects);
+            free_filters(filters, n_selects);
             return something_went_wrong(ERROR, "func3", 50);
         }
 
+        if (DEBUG >= SHOW_FEW){
+            printf("Filtro[%d]: ", i+1);
+            print_filter(&(filters[i]));
+            printf("\n\n");
+        }   
         i++;
     }
 
@@ -200,14 +217,20 @@ int func3(){
 
             if (reg_result >= ERROR){
                 fclose(fptr);
-                free_filters(selects, n_selects);
+                free_filters(filters, n_selects);
                 return something_went_wrong(ERROR, "func3", 60);
             }
 
             if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
 
-            match_result = reg_matches_filter(&(selects[i]), &reg);
+            match_result = reg_matches_filter(&(filters[i]), &reg);
             if (match_result == MATCH){
+                if (DEBUG >= SHOW_ALL) {
+                    printf("[MATCH] Filtro: "); 
+                    print_filter(&(filters[i])); 
+                    printf(" Reg: ");
+                }
+
                 print_reg(&reg);
                 found_reg = 1;
             }
@@ -217,7 +240,7 @@ int func3(){
     }
     
     fclose(fptr);
-    free_filters(selects, n_selects);
+    free_filters(filters, n_selects);
 
     // Retorna OK
     return OK;

@@ -12,12 +12,12 @@
 typedef struct{
     int field;    // Campo do filtro
     int value;    // Valor procurado
-}Filter;
+}Condition;
 
 typedef struct{
-    int m_fields;       // Quantidade de clausulas que estarao no select
-    Filter* filters;    // Conjunto de filtros
-}Select;
+    int m_conditions;           // Quantidade de condições que estarao no filtro
+    Condition* conditions;  // Conjunto de condições
+}Filter;
 
 static const char IDPOPS_str[8] = "idPoPs";
 static const char IDPOPSCONN_str[18] = "idPoPsConectado";
@@ -25,11 +25,12 @@ static const char SPEED_str[13] = "velocidade";
 static const char UNIT_str[16] = "unidadeMedida";
 
 
-int select_to_filter(Filter* filter, const char* field, const char* value);
-int build_filters(Select* select, char* command);
-int reg_matches_filter(const Select* filters, const Reg* reg);
-void free_filters(Select* filters, const int n_selects);
-
+int field_value_to_condition(Condition* condition, const char* field, const char* value);
+int build_filter(Filter* filter, char* command);
+int reg_matches_filter(const Filter* filter, const Reg* reg);
+void print_condition(const Condition* condition);
+void print_filter(const Filter* filter);
+void free_filters(Filter* filters, const int n_filters);
 #endif
 
 

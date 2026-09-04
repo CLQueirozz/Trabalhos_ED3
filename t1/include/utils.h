@@ -8,8 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#define DEBUG 1
+#include <ctype.h>
 
 enum SIZES {
     REG_SIZE = 18,
@@ -29,7 +28,7 @@ enum BYTE_OFFSETS {
 };
 
 
-enum RETURN_CODES {
+enum CODES {
     OK = 10,                    // Execução funcionou
     OK_EMPTY = 11,              // Registro encontrado/lido, porém removido
     MATCH = 21,                 // Filtro bateu com o registro
@@ -40,7 +39,12 @@ enum RETURN_CODES {
     INCONSISTENT_ERROR = 33,    // Arquivo inconsistente     
     VARIABLE_ERROR = 34,        // Variável recebida em uma função estava corrompida
     USER_ERROR = 35,            // Usuário digitou alguma coisa errado
+
+    SHOW_FEW = 100,              // Rodar printfs de debug básicos
+    SHOW_ALL = 101,              // Rodar todos printfs de debug
 };
+
+#define DEBUG ERROR
 
 static const char NULO_str[6] = "NULO";
 
@@ -49,5 +53,7 @@ static const char NULL_CHAR = '$';
 
 
 int something_went_wrong(const int error_code, const char* function_name, const int error_place);
+void BinarioNaTela(char *arquivo);
+void ScanQuoteString(char *str);
 
 #endif
