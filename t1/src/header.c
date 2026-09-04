@@ -19,8 +19,8 @@ Header create_header(const char status){
 
 
 // Escreve header em disco
-// Obs: fptr irá voltar apontando para o fim do cabeçalho!!!
-int write_header(Header* header, FILE* fptr){
+// Obs: fptr irá voltar apontando para o primeiro byte do primeiro registro!!!
+int write_header(const Header* header, FILE* fptr){
     if (fptr == NULL)
         return something_went_wrong(FILE_ERROR, "write_header", 1);
 
@@ -38,7 +38,7 @@ int write_header(Header* header, FILE* fptr){
 
 
 // Lê header do disco
-// Obs: fptr irá voltar apontando para o fim do cabeçalho!!!
+// Obs: fptr irá voltar apontando para o primeiro byte do primeiro registro!!!
 int read_header(Header* header, FILE* fptr){
 
     if (fptr == NULL)
@@ -58,6 +58,7 @@ int read_header(Header* header, FILE* fptr){
 
 
 // Muda o status do arquivo em memória e em disco
+// Obs: fptr irá voltar apontando para o primeiro byte do primeiro registro!!!
 int switch_status(Header* header, FILE* fptr){
 
     if (fptr == NULL)

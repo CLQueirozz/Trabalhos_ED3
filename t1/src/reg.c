@@ -21,7 +21,7 @@ Reg create_reg(){
 
 // Escreve registro em disco 
 // Obs: fptr tem que estar já apontando para onde queremos escrever, e irá voltar apontando para depois do que for escrito!!!
-int write_reg(Reg* reg, FILE* fptr){
+int write_reg(const Reg* reg, FILE* fptr){
 
     if (fptr == NULL)
         return something_went_wrong(FILE_ERROR, "write_reg", 1);
