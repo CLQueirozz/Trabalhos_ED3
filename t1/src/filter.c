@@ -72,7 +72,7 @@ int build_filters(Select* select, char* command){
 
         token = strtok(NULL, " ");  // Valor do campo i
         strcpy(value, token);
-        value[strcspn(value, "\n")] = '\0';
+        value[strcspn(value, "\n")] = '\0';  // Tira o \n do fgets
 
         filter_result = select_to_filter(&(select->filters[i]), field, value);
         if (filter_result >= ERROR) return something_went_wrong(ERROR, "build_filters", 20);

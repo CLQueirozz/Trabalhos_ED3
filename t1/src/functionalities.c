@@ -30,6 +30,7 @@ int func1(){
         return something_went_wrong(MEMORY_ERROR, "func1", 30);
 
     strcpy(filename_bin, token);
+    filename_bin[strcspn(filename_bin, "\n")] = '\0'; // Tira o \n do fgets
     FILE* fptr_bin = fopen(filename_bin, "wb");
     free(filename_bin);
 
