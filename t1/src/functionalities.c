@@ -1,0 +1,257 @@
+//Integrantes da dupla:
+// Cecília Luis de Queiroz - 16817870
+// Thais Rodrigues Lindquist - 16813796
+
+
+#include "functionalities.h"
+
+
+// CREATE TABLE
+int func1(){
+
+    // Separa o comando em arquivoEntrada.csv arquivoSaida.bin
+    char* token;
+    
+    token = strtok(NULL, " ");  // Nome do arquivo csv
+    char *filename_csv = malloc((strlen(token)+1)*sizeof(char));
+    if (filename_csv == NULL) 
+        return something_went_wrong(MEMORY_ERROR, "func1", 10);
+
+    strcpy(filename_csv, token);
+    FILE* fptr_csv = fopen(filename_csv, "r");
+    free(filename_csv);
+
+    if (fptr_csv == NULL)
+        return something_went_wrong(FILE_ERROR, "func1", 20);
+
+    token = strtok(NULL, " ");  // Nome do arquivo bin
+    char *filename_bin = malloc((strlen(token)+1)*sizeof(char));
+    if (filename_bin == NULL) 
+        return something_went_wrong(MEMORY_ERROR, "func1", 30);
+
+    strcpy(filename_bin, token);
+    FILE* fptr_bin = fopen(filename_bin, "wb");
+    free(filename_bin);
+
+    if (fptr_bin == NULL)
+        return something_went_wrong(FILE_ERROR, "func1", 40);
+
+    // Já escreve o Header no arquivo binário e marca como inconsistente
+    Header header = create_header(0);
+    if (write_header(&header, fptr_bin) >= ERROR)
+        return something_went_wrong(ERROR, "func1", 50);
+
+    // Lê o csv
+    char buffer[80];
+    char* ptr;
+    Reg reg = create_reg();
+    fgets(buffer, 78, fptr_csv);    // Linha de cabeçalho do csv
+
+    while (fgets(buffer, 78, fptr_csv) != NULL){
+        ptr = buffer;
+
+        token = strsep(&ptr, ";");
+        if (token != NULL)  {
+            if (*token == '\0') reg.idPoPs = NULL_INT;
+            else reg.idPoPs = atoi(token);
+        }else return something_went_wrong(ERROR, "func1", 60);
+
+        token = strsep(&ptr, ";");
+        if (token != NULL)  {
+            if (*token == '\0') reg.idPopsConn = NULL_INT;
+            else reg.idPopsConn = atoi(token);
+        }else return something_went_wrong(ERROR, "func1", 70);
+
+        token = strsep(&ptr, ";");
+        if (token != NULL)  {
+            if (*token == '\0') reg.speed = NULL_INT;
+            else reg.speed = atoi(token);
+        }else return something_went_wrong(ERROR, "func1", 80);
+
+        token = strsep(&ptr, ";");
+        if (token != NULL)  {
+            if (*token == '\0') reg.unit = NULL_CHAR;
+            else reg.unit = token[0];
+        }else return something_went_wrong(ERROR, "func1", 90);
+
+        write_reg(&reg, fptr_bin);  // Escreve o registro em disco
+        header.next++;  // Atualiza o proximo RRN disponivel
+    }
+
+    header.status = 1;
+
+    write_header(&header, fptr_bin);    // Atualiza o cabecalho
+
+    fclose(fptr_csv);
+    fclose(fptr_bin);
+
+    // Retorna OK
+    return OK;
+}
+
+
+// SELECT * FROM table
+int func2(){
+
+    // Lê o nome do arquivo arquivoEntrada.bin do comando
+    char* token = strtok(NULL, " ");  // Nome do arquivo
+
+    char *filename_bin = malloc((strlen(token))*sizeof(char));
+    strcpy(filename_bin, token);
+
+    // Abre o arquivo e lê o header
+    FILE* fptr = fopen(filename_bin, "rb");
+    free(filename_bin);
+
+    if (fptr == NULL) 
+        return something_went_wrong(FILE_ERROR, "func2", 1);
+
+    Header header;
+    if (read_header(&header, fptr) >= ERROR) 
+        return something_went_wrong(ERROR, "func2", 2);
+
+    if (header.status == '0') 
+        return something_went_wrong(INCONSISTENT_ERROR, "func2", 3);
+
+    // Percorre o arquivo e lê os registros
+    Reg reg;
+    int found_record = 0;
+    int reg_result;
+
+    for (int j = 0; j < header.next; j++){  // Itera sobre os registros do arquivo
+        reg_result = read_reg(&reg, 1, fptr);
+
+        if (reg_result >= ERROR)
+            return something_went_wrong(ERROR, "func2", 4);
+        
+        if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
+
+        print_reg(&reg);
+        found_record = 1;
+    }
+
+    if (found_record == 0) printf("%s", NO_RECORDS);    
+    fclose(fptr);
+
+    // Retorna OK
+    return OK;
+}
+
+
+// SELECT * FROM table WHERE ...
+int func3(){
+
+    // Separa o comando em arquivoEntrada.bin e n
+    char* token = strtok(NULL, " ");  // Nome do arquivo
+    char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
+    strcpy(filename_bin, token);
+
+    token = strtok(NULL, " ");  // Quantos selects são
+    int n_selects = atoi(token);
+
+    // Abre o arquivo e lê o header
+    FILE* fptr = fopen(filename_bin, "rb");
+    free(filename_bin);
+
+    if (fptr == NULL) 
+        return something_went_wrong(FILE_ERROR, "func3", 10);
+
+    Header header;
+    if (read_header(&header, fptr) >= ERROR) 
+        return something_went_wrong(ERROR, "func3", 20);
+
+    if (header.status == '0') 
+        return something_went_wrong(INCONSISTENT_ERROR, "func3", 30);
+
+    // Percorre as n buscas e guarda os filtros
+    char buffer[200];
+    int i = 0;
+    Select* selects = malloc(n_selects*sizeof(Select));
+
+    if (selects == NULL) 
+        return something_went_wrong(MEMORY_ERROR, "func3", 40);
+
+    int filter_result;
+
+    while((i < n_selects) && (fgets(buffer, 198, stdin) != NULL)){
+        filter_result = build_filters(&(selects[i]), buffer);
+        if(filter_result >= ERROR){
+            fclose(fptr);
+            free_filters(selects, n_selects);
+            return something_went_wrong(ERROR, "func3", 50);
+        }
+
+        i++;
+    }
+
+    // Para cada uma das buscas, percorre o arquivo
+    Reg reg;
+    int found_reg;
+    int reg_result;
+    int match_result;
+
+    for (int i = 0; i < n_selects; i++){    // Itera sobre cada busca
+        fseek(fptr, HEADER_SIZE, SEEK_SET);
+        found_reg = 0;
+
+        for (int j = 0; j < header.next; j++){  // Itera sobre os registros do arquivo
+            reg_result = read_reg(&reg, 1, fptr);
+
+            if (reg_result >= ERROR){
+                fclose(fptr);
+                free_filters(selects, n_selects);
+                return something_went_wrong(ERROR, "func3", 60);
+            }
+
+            if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
+
+            match_result = reg_matches_filter(&(selects[i]), &reg);
+            if (match_result == MATCH){
+                print_reg(&reg);
+                found_reg = 1;
+            }
+        }
+
+        if (found_reg == 0) printf("%s", NO_RECORDS);    
+    }
+    
+    fclose(fptr);
+    free_filters(selects, n_selects);
+
+    // Retorna OK
+    return OK;
+}
+
+
+// SELECT * FROM table WHERE RRN = ...
+int func4(){
+
+    // Retorna OK
+    return OK;
+}
+
+
+// DELETE FROM table WHERE ...
+int func5(){
+
+    // Retorna OK
+    return OK;
+}
+
+
+// INSERT INTO table (...)
+int func6(){
+
+    // Retorna OK
+    return OK;
+}
+
+
+// UPDATE table SET (...) WHERE (...)
+int func7(){
+
+    // Retorna OK
+    return OK;
+}
+
+

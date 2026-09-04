@@ -1,0 +1,24 @@
+//Integrantes da dupla:
+// Cecília Luis de Queiroz - 16817870
+// Thais Rodrigues Lindquist - 16813796
+
+#ifndef REG_H
+#define REG_H
+
+#include "utils.h"
+
+typedef struct{
+    int rem;
+    int stack;
+    int idPoPs;
+    int idPopsConn;
+    int speed;
+    char unit;
+}Reg;
+
+Reg create_reg();
+int write_reg(Reg* reg, FILE* fptr);
+int read_reg(Reg* reg, int ignore_rem, FILE* fptr);
+void print_reg(const Reg* reg);
+
+#endif
