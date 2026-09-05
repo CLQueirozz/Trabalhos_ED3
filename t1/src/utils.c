@@ -26,6 +26,9 @@ int something_went_wrong(const int error_code, const char* function_name, const 
             case USER_ERROR:
                 printf("Usuário digitou algo errado"); break;
 
+            case FEOF_ERROR:
+                printf("O fptr está no fim do arquivo"); break;
+
             default: 
                 printf("Algo deu errado"); break;
         

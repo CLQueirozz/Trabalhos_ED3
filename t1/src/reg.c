@@ -26,6 +26,10 @@ int write_reg(const Reg* reg, FILE* fptr){
     if (fptr == NULL)
         return something_went_wrong(FILE_ERROR, "write_reg", 1);
 
+    int eof = feof(fptr);
+    if (eof == EOF)
+        return something_went_wrong(FEOF_ERROR, "write_reg", 2);
+
     fwrite(&(reg->rem), CHAR_SIZE, 1, fptr);
     fwrite(&(reg->stack), INT_SIZE, 1, fptr);
     fwrite(&(reg->idPoPs), INT_SIZE, 1, fptr);
@@ -61,6 +65,10 @@ int read_reg(Reg* reg, int ignore_rem, FILE* fptr){
 
     if (fptr == NULL)
         return something_went_wrong(FILE_ERROR, "read_reg", 1);
+
+    int eof = feof(fptr);
+    if (eof == EOF)
+        return something_went_wrong(FEOF_ERROR, "write_reg", 2);
 
     fread(&(reg->rem), 1, 1, fptr);
 

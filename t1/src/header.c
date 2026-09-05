@@ -9,7 +9,7 @@ Header create_header(const char status){
 
     Header header;
     header.status = status;
-    header.next = 0;
+    header.next = 1;
     header.stack = -1;
     header.pair_count = 0;
     header.removed_count = 0;

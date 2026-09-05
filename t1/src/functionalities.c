@@ -88,7 +88,7 @@ int func1(){
     }
 
     header.status = '1';
-    header.pair_count = header.next;
+    header.pair_count = header.next - 1;
     write_header(&header, fptr_bin);    // Atualiza o cabecalho
 
     fclose(fptr_csv);
@@ -130,7 +130,7 @@ int func2(){
     int found_record = 0;
     int reg_result;
 
-    for (int j = 0; j < header.next; j++){  // Itera sobre os registros do arquivo
+    for (int j = 0; j < header.next-1; j++){  // Itera sobre os registros do arquivo
         reg_result = read_reg(&reg, 1, fptr);
 
         if (reg_result >= ERROR)
@@ -212,7 +212,7 @@ int func3(){
         fseek(fptr, HEADER_SIZE, SEEK_SET);
         found_reg = 0;
 
-        for (int j = 0; j < header.next; j++){  // Itera sobre os registros do arquivo
+        for (int j = 0; j < header.next-1; j++){  // Itera sobre os registros do arquivo
             reg_result = read_reg(&reg, 1, fptr);
 
             if (reg_result >= ERROR){

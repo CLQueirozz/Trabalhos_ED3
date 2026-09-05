@@ -33,18 +33,20 @@ enum CODES {
     OK_EMPTY = 11,              // Registro encontrado/lido, porém removido
     MATCH = 21,                 // Filtro bateu com o registro
     NOT_MATCH = 22,             // FIltro não bateu com o registro
+
     ERROR = 30,                 // Erro genérico
     MEMORY_ERROR = 31,          // Erro ao alocar memória
     FILE_ERROR = 32,            // Erro ao abrir/ler do arquivo
     INCONSISTENT_ERROR = 33,    // Arquivo inconsistente     
     VARIABLE_ERROR = 34,        // Variável recebida em uma função estava corrompida
     USER_ERROR = 35,            // Usuário digitou alguma coisa errado
+    FEOF_ERROR = 36,            // Estamos no fim do arquivo
 
     SHOW_FEW = 100,              // Rodar printfs de debug básicos
     SHOW_ALL = 101,              // Rodar todos printfs de debug
 };
 
-#define DEBUG ERROR
+#define DEBUG 0
 
 static const char NULO_str[6] = "NULO";
 
