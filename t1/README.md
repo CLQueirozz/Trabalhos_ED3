@@ -203,5 +203,9 @@ Para rodar: use `make run`
 Para compilar com o valgrind: use `make val`
 Para rodar com o valgrind: use `make run_val`
 
+## Como enviar para o runcodes?
+
+No terminal, use o comand `./runcodes.sh`. Ele gera o .zip com as 5 pastas mais o Makefile, e aí é só submeter esse .zip pro runcodes.
+
 
 
