@@ -236,7 +236,8 @@ int func3(){
             }
         }
 
-        if (found_reg == 0) printf("%s", NO_RECORDS);    
+        if (found_reg == 0) printf("%s", NO_RECORDS);
+        printf("\n");    
     }
     
     fclose(fptr);
