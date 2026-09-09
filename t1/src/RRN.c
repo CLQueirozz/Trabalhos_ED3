@@ -2,12 +2,12 @@
 
 
 
-int empilhar(FILE* fptr, int RRN, Header header) //função para empilhar
+int empilhar(FILE* fptr, int RRN, Header *header) //função para empilhar
 {
   if (fptr == NULL) 
         return something_went_wrong(FILE_ERROR, "empilhar", 10);
 
-    if (header.status == '0') 
+    if (header->status == '0') 
         return something_went_wrong(INCONSISTENT_ERROR, "empilhar", 30);
       
     fseek(fptr, HEADER_SIZE + RRN*REG_SIZE, SEEK_SET);  // Pula para o RRN desejado
@@ -21,16 +21,16 @@ int empilhar(FILE* fptr, int RRN, Header header) //função para empilhar
         return something_went_wrong(OK_EMPTY, "empilhar", 5); // Ignora registros deletados
     
     if (reg_result == OK){
-        switch_status(&header, fptr);
-        reg.stack = header.stack;
+        switch_status(header, fptr);
+        reg.stack = header->stack;
         reg.rem = '*';
         write_reg_metadata(&reg, fptr);
 
-        header.stack = RRN;
-        header.removed_count++;
-        write_header(&header, fptr);
+        header->stack = RRN;
+        header->removed_count++;
+        write_header(header, fptr);
 
-        switch_status(&header, fptr);
+        switch_status(header, fptr);
 
         return OK; // Retorna OK
         }
@@ -38,11 +38,11 @@ int empilhar(FILE* fptr, int RRN, Header header) //função para empilhar
     return OK; // Retorna erro caso não entre em nenhum if
 }
 
-int desempilhar(FILE* fptr, int RRN, Header header) //função para desempilhar
+int desempilhar(FILE* fptr, int RRN, Header *header) //função para desempilhar
 {
     if (fptr == NULL) 
         return something_went_wrong(FILE_ERROR, "desempilhar", 10);
-    if (header.status == '0') 
+    if (header->status == '0') 
         return something_went_wrong(INCONSISTENT_ERROR, "desempilhar", 30);
 
     fseek(fptr, HEADER_SIZE + RRN*REG_SIZE, SEEK_SET);  
@@ -56,9 +56,9 @@ int desempilhar(FILE* fptr, int RRN, Header header) //função para desempilhar
     if (reg_result == OK_EMPTY) 
     {
        
-        header.stack = reg.stack;
-        header.removed_count--;
-        write_header(&header, fptr);
+        header->stack = reg.stack;
+        header->removed_count--;
+        write_header(header, fptr);
         
         
         return OK;

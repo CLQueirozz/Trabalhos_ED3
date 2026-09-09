@@ -391,7 +391,7 @@ int func5(){
                     printf(" Reg: ");
                 }
 
-                int resultado = empilhar(fptr, j, header);
+                int resultado = empilhar(fptr, j, &header);
                 found_reg = 1;
             }
         }
@@ -448,8 +448,8 @@ int func6(){
         {  
             int free_rrn = header.stack; // Pega o RRN livre da pilha
 
-           
-            int desemp_result = desempilhar(fptr, free_rrn, header);
+
+            int desemp_result = desempilhar(fptr, free_rrn, &header);
             
             if(desemp_result >= ERROR){
                 fclose(fptr);
@@ -584,7 +584,7 @@ int func7(){
                     printf(" Reg: ");
                 }
 
-                int resultado = empilhar(fptr, j, header); 
+                int resultado = empilhar(fptr, j, &header); 
                 found_reg = 1;
             }
         }
