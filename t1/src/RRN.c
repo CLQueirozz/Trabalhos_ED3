@@ -1,14 +1,9 @@
 #include "RRN.h"
 
-
-
 int empilhar(FILE* fptr, int RRN, Header *header) //função para empilhar
 {
   if (fptr == NULL) 
         return something_went_wrong(FILE_ERROR, "empilhar", 10);
-
-    if (header->status == '0') 
-        return something_went_wrong(INCONSISTENT_ERROR, "empilhar", 30);
       
     fseek(fptr, HEADER_SIZE + RRN*REG_SIZE, SEEK_SET);  // Pula para o RRN desejado
     Reg reg; 
@@ -18,32 +13,26 @@ int empilhar(FILE* fptr, int RRN, Header *header) //função para empilhar
         return something_went_wrong(ERROR, "empilhar", 5);
         
     if (reg_result == OK_EMPTY) 
-        return something_went_wrong(OK_EMPTY, "empilhar", 5); // Ignora registros deletados
+        return OK_EMPTY; // Ignora registros deletados
     
     if (reg_result == OK){
-        switch_status(header, fptr);
         reg.stack = header->stack;
-        reg.rem = '*';
+        reg.rem = '1';
+        fseek(fptr, -1*REG_SIZE, SEEK_CUR);
         write_reg_metadata(&reg, fptr);
 
         header->stack = RRN;
         header->removed_count++;
-        write_header(header, fptr);
-
-        switch_status(header, fptr);
-
-        return OK; // Retorna OK
-        }
+        header->pair_count--;
+    }
     
-    return OK; // Retorna erro caso não entre em nenhum if
+    return OK;
 }
 
 int desempilhar(FILE* fptr, int RRN, Header *header) //função para desempilhar
 {
     if (fptr == NULL) 
         return something_went_wrong(FILE_ERROR, "desempilhar", 10);
-    if (header->status == '0') 
-        return something_went_wrong(INCONSISTENT_ERROR, "desempilhar", 30);
 
     fseek(fptr, HEADER_SIZE + RRN*REG_SIZE, SEEK_SET);  
 
@@ -53,21 +42,13 @@ int desempilhar(FILE* fptr, int RRN, Header *header) //função para desempilhar
     if (reg_result >= ERROR)
         return something_went_wrong(ERROR, "desempilhar", 5);
         
-    if (reg_result == OK_EMPTY) 
-    {
-       
+    if (reg_result == OK && reg.rem == '1'){
         header->stack = reg.stack;
-        header->removed_count--;
-        write_header(header, fptr);
-        
-        
+        header->removed_count--;   
         return OK;
     }
     
-    if (reg_result == OK)
-    {
-        return something_went_wrong(ERROR, "desempilhar", 5); // Registro não está removido 
-    }
-    return OK;
+    else return something_went_wrong(ERROR, "desempilhar", 5); // Registro não está removido 
+
 }
 

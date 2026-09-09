@@ -320,9 +320,8 @@ int func5(){
     int n_deletes = atoi(token);
 
     // Abre o arquivo e lê o header
-    FILE* fptr = fopen(filename_bin, "rb");
+    FILE* fptr = fopen(filename_bin, "rb+");
     
-
     if (fptr == NULL) 
         return something_went_wrong(FILE_ERROR, "func5", 10);
 
@@ -333,11 +332,12 @@ int func5(){
     if (header.status == '0') 
         return something_went_wrong(INCONSISTENT_ERROR, "func5", 30);
 
+    switch_status(&header, fptr);
+
     // Percorre as n buscas e guarda os filtros
     char buffer[200];
     int i = 0;
     Filter* filters = malloc(n_deletes*sizeof(Filter));
-    switch_status(&header, fptr);
 
     if (filters == NULL) 
         return something_went_wrong(MEMORY_ERROR, "func5", 40);
@@ -364,13 +364,11 @@ int func5(){
 
     // Para cada uma das buscas, percorre o arquivo
     Reg reg;
-    int found_reg;
     int reg_result;
     int match_result;
 
     for (int i = 0; i < n_deletes; i++){    // Itera sobre cada busca
         fseek(fptr, HEADER_SIZE, SEEK_SET);
-        found_reg = 0;
 
         for (int j = 0; j < header.next; j++){  // Itera sobre os registros do arquivo
             reg_result = read_reg(&reg, 1, fptr);
@@ -392,13 +390,12 @@ int func5(){
                 }
 
                 int resultado = empilhar(fptr, j, &header);
-                found_reg = 1;
             }
         }
 
-        if (found_reg == 0) continue;  // Se não encontrou nenhum registro, continua
     }
-    switch_status(&header, fptr);
+    header.status = '1';
+    write_header(&header, fptr);
     fclose(fptr);
     BinarioNaTela(filename_bin);
     free(filename_bin);
@@ -416,12 +413,12 @@ int func6(){
     char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
     strcpy(filename_bin, token);
 
-    token = strtok(NULL, " ");  // Quantos deletes são
+    token = strtok(NULL, " ");  // Quantos inserts são
     int n_inserts = atoi(token);
 
     // Abre o arquivo e lê o header
-    FILE* fptr = fopen(filename_bin, "rb");
-        if (fptr == NULL) 
+    FILE* fptr = fopen(filename_bin, "rb+");
+    if (fptr == NULL) 
         return something_went_wrong(FILE_ERROR, "func6", 10);
 
     Header header;
@@ -431,10 +428,11 @@ int func6(){
     if (header.status == '0') 
         return something_went_wrong(INCONSISTENT_ERROR, "func6", 30);
 
+    switch_status(&header, fptr);
+
     // Percorre os n registros inseridos
     char buffer[200];
     int i = 0;
-    switch_status(&header, fptr);
 
     while((i < n_inserts) && (fgets(buffer, 198, stdin) != NULL)){
 
@@ -444,11 +442,7 @@ int func6(){
         reg = build_reg(buffer, header);
         int free_rrn = header.stack; // Pega o RRN livre da pilha
 
-        if(header.stack != -1) 
-        {  
-            int free_rrn = header.stack; // Pega o RRN livre da pilha
-
-
+        if(free_rrn != -1){  
             int desemp_result = desempilhar(fptr, free_rrn, &header);
             
             if(desemp_result >= ERROR){
@@ -471,7 +465,7 @@ int func6(){
         }
         else
         {
-            fseek(fptr, HEADER_SIZE + header.next*REG_SIZE, SEEK_SET);
+            fseek(fptr, 0, SEEK_END);
             int write_reg_result = write_reg(&reg, fptr);
 
             if (write_reg_result >= ERROR)
@@ -480,8 +474,7 @@ int func6(){
                 return something_went_wrong(ERROR, "func6", 65);
             }
 
-            if (DEBUG >= SHOW_FEW)
-            {
+            if (DEBUG >= SHOW_FEW){
                 printf("Registro[%d]: ", i+1);
                 print_reg(&reg);
                 printf("\n\n");
@@ -490,8 +483,10 @@ int func6(){
             header.next++;
         }
         i++;
+        header.pair_count++;
         }
-    switch_status(&header, fptr);
+    
+    header.status = '1';
     write_header(&header, fptr);    // Atualiza o cabecalho
     fclose(fptr);
     BinarioNaTela(filename_bin);
@@ -514,7 +509,6 @@ int func7(){
 
     // Abre o arquivo e lê o header
     FILE* fptr = fopen(filename_bin, "rb");
-    
 
     if (fptr == NULL) 
         return something_went_wrong(FILE_ERROR, "func5", 10);

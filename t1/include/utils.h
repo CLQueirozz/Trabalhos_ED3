@@ -46,7 +46,7 @@ enum CODES {
     SHOW_ALL = 101,              // Rodar todos printfs de debug
 };
 
-#define DEBUG ERROR
+#define DEBUG 0
 
 static const char NULO_str[6] = "NULO";
 
