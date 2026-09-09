@@ -5,7 +5,7 @@
 #include "header.h"
 #include "utils.h"
 
-int empilhar(FILE* fptr, int RRN);
-int desempilhar(FILE* fptr, int RRN);
+int empilhar(FILE* fptr, int RRN, Header header);
+int desempilhar(FILE* fptr, int RRN, Header header);
 
 #endif

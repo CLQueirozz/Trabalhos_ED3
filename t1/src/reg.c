@@ -18,6 +18,47 @@ Reg create_reg(){
     return reg;
 }
 
+Reg build_reg(char buffer[200], Header header){
+    Reg reg;
+    reg.rem = '0';
+    reg.stack = NULL_INT;
+
+    char* idPoPs = strtok(buffer, " ");
+    if (idPoPs == NULL || strcmp(idPoPs, "NULO") == 0) {
+        reg.idPoPs = NULL_INT;
+    } 
+    else {
+        reg.idPoPs = atoi(idPoPs);
+    }
+
+    char* idPopsConn = strtok(NULL, " ");
+    if (idPopsConn == NULL || strcmp(idPopsConn, "NULO") == 0) {
+        reg.idPopsConn = NULL_INT;
+    } 
+    else {
+        reg.idPopsConn = atoi(idPopsConn);
+    }
+
+    char* speed = strtok(NULL, " ");
+    if (speed == NULL || strcmp(speed, "NULO") == 0) {
+        reg.speed = NULL_INT;
+    } 
+    else {
+        reg.speed = atoi(speed);
+    }
+
+    char* unit = strtok(NULL, " ");
+    if (unit == NULL || strcmp(unit, "NULO") == 0) {
+        reg.unit = '$'; 
+    } 
+    else {
+        reg.unit = unit[1];
+    }
+
+    return reg;
+}
+
+
 
 // Escreve registro em disco 
 // Obs: fptr tem que estar já apontando para o início do registro, e irá voltar apontando para o primeiro byte do próximo registro!!!

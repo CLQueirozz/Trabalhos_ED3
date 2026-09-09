@@ -30,6 +30,7 @@ int main(){
     int command_num = atoi(token);    // Qual funcionalidade eh
 
     int result = process_command(command_num);
+    if (result >= ERROR) printf("Falha no processamento do arquivo.\n");
 
 
     return 0;
