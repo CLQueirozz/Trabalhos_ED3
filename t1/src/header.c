@@ -37,6 +37,8 @@ int write_header(const Header* header, FILE* fptr){
 }
 
 
+
+
 // Lê header do disco
 // Obs: fptr irá voltar apontando para o primeiro byte do primeiro registro!!!
 int read_header(Header* header, FILE* fptr){
@@ -55,6 +57,7 @@ int read_header(Header* header, FILE* fptr){
 
     return OK;
 }
+
 
 
 // Muda o status do arquivo em memória e em disco
@@ -76,7 +79,8 @@ int switch_status(Header* header, FILE* fptr){
         header->status = 0;
         fwrite(&(header->status), CHAR_SIZE, 1, fptr);
     }
-
+    int jump = 4*INT_SIZE; // Pula para o próximo byte do header
+    fseek(fptr, jump, SEEK_CUR);
     return OK;
 
 }

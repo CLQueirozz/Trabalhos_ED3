@@ -31,7 +31,6 @@ int main(){
 
     int result = process_command(command_num);
 
-    if (result >= ERROR) printf("Falha no processamento do arquivo.");
 
     return 0;
 

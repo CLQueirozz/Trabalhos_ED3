@@ -251,6 +251,60 @@ int func3(){
 // SELECT * FROM table WHERE RRN = ...
 int func4(){
 
+     // Separa o comando em arquivoEntrada.bin e RRN
+    char* token = strtok(NULL, " ");  // Nome do arquivo
+    char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
+    strcpy(filename_bin, token);
+
+    token = strtok(NULL, "\n");  // qual o RRN do registro que deseja buscar
+    int RRN = atoi(token);
+
+    // Abre o arquivo e lê o header
+    FILE* fptr = fopen(filename_bin, "rb");
+    free(filename_bin);
+
+    if (fptr == NULL) 
+        return something_went_wrong(FILE_ERROR, "func4", 10);
+
+    Header header;
+    if (read_header(&header, fptr) >= ERROR) 
+        return something_went_wrong(ERROR, "func4", 20);
+
+    if (header.status == '0') 
+        return something_went_wrong(INCONSISTENT_ERROR, "func4", 30);
+
+
+    Reg reg;
+    int found_record = 0;
+    int reg_result;
+
+    int jump = HEADER_SIZE + RRN*REG_SIZE;
+    fseek(fptr, jump, SEEK_SET);  // Pula para o RRN desejado
+    reg_result = read_reg(&reg, 0, fptr);
+
+    if (reg_result >= ERROR)
+        return something_went_wrong(ERROR, "func4", 4);
+        
+    if (reg_result == OK_EMPTY) 
+        return something_went_wrong(ERROR, "func4", 4); // Ignora registros deletados
+
+    if (reg_result == OK)
+    {
+        if (RRN>= header.next)
+        {
+            printf("%s", NO_RECORDS);
+            return OK;
+        } // RRN inexistente
+        
+        else{
+            print_reg(&reg);
+            found_record = 1;
+        }
+    }
+    
+    if (found_record == 0) printf("%s", NO_RECORDS);    
+    fclose(fptr);
+
     // Retorna OK
     return OK;
 }
@@ -259,10 +313,101 @@ int func4(){
 // DELETE FROM table WHERE ...
 int func5(){
 
+    // Separa o comando em arquivoEntrada.bin e n
+    char* token = strtok(NULL, " ");  // Nome do arquivo
+    char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
+    strcpy(filename_bin, token);
+
+    token = strtok(NULL, " ");  // Quantos deletes são
+    int n_deletes = atoi(token);
+
+    // Abre o arquivo e lê o header
+    FILE* fptr = fopen(filename_bin, "rb");
+    
+
+    if (fptr == NULL) 
+        return something_went_wrong(FILE_ERROR, "func5", 10);
+
+    Header header;
+    if (read_header(&header, fptr) >= ERROR) 
+        return something_went_wrong(ERROR, "func5", 20);
+
+    if (header.status == '0') 
+        return something_went_wrong(INCONSISTENT_ERROR, "func5", 30);
+
+    // Percorre as n buscas e guarda os filtros
+    char buffer[200];
+    int i = 0;
+    Filter* filters = malloc(n_deletes*sizeof(Filter));
+
+    if (filters == NULL) 
+        return something_went_wrong(MEMORY_ERROR, "func5", 40);
+
+    int filter_result;
+
+    while((i < n_deletes) && (fgets(buffer, 198, stdin) != NULL)){
+        if (DEBUG >= SHOW_FEW) printf("\nComando[%d]: %s", i+1, buffer);
+        filter_result = build_filter(&(filters[i]), buffer);
+        
+        if(filter_result >= ERROR){
+            fclose(fptr);
+            free_filters(filters, n_deletes);
+            return something_went_wrong(ERROR, "func5", 50);
+        }
+
+        if (DEBUG >= SHOW_FEW){
+            printf("Filtro[%d]: ", i+1);
+            print_filter(&(filters[i]));
+            printf("\n\n");
+        }   
+        i++;
+    }
+
+    // Para cada uma das buscas, percorre o arquivo
+    Reg reg;
+    int found_reg;
+    int reg_result;
+    int match_result;
+
+    for (int i = 0; i < n_deletes; i++){    // Itera sobre cada busca
+        fseek(fptr, HEADER_SIZE, SEEK_SET);
+        found_reg = 0;
+
+        for (int j = 0; j < header.next; j++){  // Itera sobre os registros do arquivo
+            reg_result = read_reg(&reg, 1, fptr);
+
+            if (reg_result >= ERROR){
+                fclose(fptr);
+                free_filters(filters, n_deletes);
+                return something_went_wrong(ERROR, "func5", 60);
+            }
+
+            if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
+            match_result = reg_matches_filter(&(filters[i]), &reg);
+
+            if (match_result == MATCH){
+                if (DEBUG >= SHOW_ALL) {
+                    printf("[MATCH] Filtro: "); 
+                    print_filter(&(filters[i])); 
+                    printf(" Reg: ");
+                }
+
+                int resultado = empilhar(fptr, j);
+                found_reg = 1;
+            }
+        }
+
+        if (found_reg == 0) return OK;  // Se não encontrou nenhum registro, retorna OK
+    }
+    
+    fclose(fptr);
+    BinarioNaTela(filename_bin);
+    free(filename_bin);
+    free_filters(filters, n_deletes);
+   
     // Retorna OK
     return OK;
 }
-
 
 // INSERT INTO table (...)
 int func6(){

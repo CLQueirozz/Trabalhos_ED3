@@ -9,6 +9,7 @@ FUN = /functionalities
 REG = /reg
 HDR = /header
 FIL = /filter
+RRN = /RRN
 
 
 all:
@@ -17,7 +18,8 @@ all:
 	gcc -c $(SRC)$(REG).c  -I $(INCLUDE)/ -o $(OBJ)$(REG).o
 	gcc -c $(SRC)$(HDR).c  -I $(INCLUDE)/ -o $(OBJ)$(HDR).o
 	gcc -c $(SRC)$(FIL).c  -I $(INCLUDE)/ -o $(OBJ)$(FIL).o
-	gcc $(APPS)/main.c $(OBJ)$(UTL).o $(OBJ)$(FUN).o $(OBJ)$(REG).o $(OBJ)$(HDR).o $(OBJ)$(FIL).o -I $(INCLUDE) -o $(BIN)/run.exe -lm
+	gcc -c $(SRC)$(RRN).c  -I $(INCLUDE)/ -o $(OBJ)$(RRN).o
+	gcc $(APPS)/main.c $(OBJ)$(UTL).o $(OBJ)$(FUN).o $(OBJ)$(REG).o $(OBJ)$(HDR).o $(OBJ)$(FIL).o $(OBJ)$(RRN).o -I $(INCLUDE) -o $(BIN)/run.exe -lm
 
 
 run:
@@ -30,7 +32,8 @@ val:
 	gcc -c $(SRC)$(REG).c  -I $(INCLUDE)/ -o $(OBJ)$(REG).o
 	gcc -c $(SRC)$(HDR).c  -I $(INCLUDE)/ -o $(OBJ)$(HDR).o
 	gcc -c $(SRC)$(FIL).c  -I $(INCLUDE)/ -o $(OBJ)$(FIL).o
-	gcc -g -O0 $(APPS)/main.c $(OBJ)$(UTL).o $(OBJ)$(FUN).o $(OBJ)$(REG).o $(OBJ)$(HDR).o $(OBJ)$(FIL).o -I $(INCLUDE) -o $(BIN)/run.exe -lm
+	gcc -c $(SRC)$(RRN).c  -I $(INCLUDE)/ -o $(OBJ)$(RRN).o
+	gcc -g -O0 $(APPS)/main.c $(OBJ)$(UTL).o $(OBJ)$(FUN).o $(OBJ)$(REG).o $(OBJ)$(HDR).o $(OBJ)$(FIL).o $(OBJ)$(RRN).o -I $(INCLUDE) -o $(BIN)/run.exe -lm
 
 run_val:
 	valgrind -s --log-file="val_report.txt" --leak-check=full --show-leak-kinds=all --track-origins=yes bin/run.exe

@@ -9,8 +9,9 @@
 #include "filter.h"
 #include "reg.h"
 #include "header.h"
+#include "RRN.h"
 
-static const char NO_RECORDS[25] = "Registro inexistente.\n";
+static const char NO_RECORDS[25] = "Registro inexistente\n";
 
 int func1();
 int func2();
