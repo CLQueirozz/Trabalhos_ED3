@@ -498,47 +498,77 @@ int func6(){
 
 // UPDATE table SET (...) WHERE (...)
 int func7(){
-
-  // Separa o comando em arquivoEntrada.bin e n
+    // Separa o comando em arquivoEntrada.bin e n
     char* token = strtok(NULL, " ");  // Nome do arquivo
     char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
     strcpy(filename_bin, token);
 
-    token = strtok(NULL, " ");  // Quantos deletes são
-    int n_deletes = atoi(token);
+    token = strtok(NULL, " ");  // Quantos updates são
+    int n_updates = atoi(token);
 
     // Abre o arquivo e lê o header
-    FILE* fptr = fopen(filename_bin, "rb");
+    FILE* fptr = fopen(filename_bin, "rb+");
+    
 
     if (fptr == NULL) 
-        return something_went_wrong(FILE_ERROR, "func5", 10);
+        return something_went_wrong(FILE_ERROR, "func7", 10);
 
     Header header;
     if (read_header(&header, fptr) >= ERROR) 
-        return something_went_wrong(ERROR, "func5", 20);
+        return something_went_wrong(ERROR, "func7", 20);
 
     if (header.status == '0') 
-        return something_went_wrong(INCONSISTENT_ERROR, "func5", 30);
+        return something_went_wrong(INCONSISTENT_ERROR, "func7", 30);
 
     // Percorre as n buscas e guarda os filtros
     char buffer[200];
     int i = 0;
-    Filter* filters = malloc(n_deletes*sizeof(Filter));
-    switch_status(&header, fptr);
+    Filter* filters = malloc(n_updates*sizeof(Filter));
+    Filter* updates = malloc(n_updates*sizeof(Filter));
 
     if (filters == NULL) 
-        return something_went_wrong(MEMORY_ERROR, "func5", 40);
+        return something_went_wrong(MEMORY_ERROR, "func7", 40);
+    
+    if (updates == NULL) 
+        return something_went_wrong(MEMORY_ERROR, "func7", 41);
 
     int filter_result;
+    int update_result;
 
-    while((i < n_deletes) && (fgets(buffer, 198, stdin) != NULL)){
-        if (DEBUG >= SHOW_FEW) printf("\nComando[%d]: %s", i+1, buffer);
+    while((i < n_updates)){
+        if(fgets(buffer, 198, stdin) == NULL){
+            fclose(fptr);
+            free_filters(filters, n_updates);
+            free(updates);
+            return something_went_wrong(ERROR, "func7", 42);
+        }
         filter_result = build_filter(&(filters[i]), buffer);
         
+        if(fgets(buffer, 198, stdin) == NULL){
+            fclose(fptr);
+            free_filters(filters, n_updates);
+            free(updates);
+            return something_went_wrong(ERROR, "func7", 43);
+        }
+        update_result = build_filter(&(updates[i]), buffer);
+
+        if (DEBUG >= SHOW_FEW) printf("\nComando[%d]: %s", i+1, buffer);
+
+        
+        
+
+        if(update_result >= ERROR){
+            fclose(fptr);
+            free_filters(filters, n_updates);
+            free_filters(updates, n_updates);
+            return something_went_wrong(ERROR, "func7", 45);
+        }
+
         if(filter_result >= ERROR){
             fclose(fptr);
-            free_filters(filters, n_deletes);
-            return something_went_wrong(ERROR, "func5", 50);
+            free_filters(filters, n_updates);
+            free_filters(updates, n_updates);
+            return something_went_wrong(ERROR, "func7", 50);
         }
 
         if (DEBUG >= SHOW_FEW){
@@ -555,7 +585,7 @@ int func7(){
     int reg_result;
     int match_result;
 
-    for (int i = 0; i < n_deletes; i++){    // Itera sobre cada busca
+    for (int i = 0; i < n_updates; i++){    // Itera sobre cada busca
         fseek(fptr, HEADER_SIZE, SEEK_SET);
         found_reg = 0;
 
@@ -564,13 +594,14 @@ int func7(){
 
             if (reg_result >= ERROR){
                 fclose(fptr);
-                free_filters(filters, n_deletes);
-                return something_went_wrong(ERROR, "func5", 60);
+                free_filters(filters, n_updates);
+                free_filters(updates, n_updates);
+                return something_went_wrong(ERROR, "func7", 60);
             }
 
             if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
-            match_result = reg_matches_filter(&(filters[i]), &reg);
 
+            match_result = reg_matches_filter(&(filters[i]), &reg);
             if (match_result == MATCH){
                 if (DEBUG >= SHOW_ALL) {
                     printf("[MATCH] Filtro: "); 
@@ -578,19 +609,21 @@ int func7(){
                     printf(" Reg: ");
                 }
 
-                int resultado = empilhar(fptr, j, &header); 
+                apply_update(&reg, &(updates[i]), n_updates);  
+                fseek(fptr, -1*REG_SIZE, SEEK_CUR); 
+                write_reg(&reg, fptr);                 
                 found_reg = 1;
             }
         }
 
-        if (found_reg == 0) continue;  // Se não encontrou nenhum registro, continua
+        if (found_reg == 0) printf("%s", NO_RECORDS);
+        printf("\n");    
     }
-    switch_status(&header, fptr);
-    fclose(fptr);
     BinarioNaTela(filename_bin);
     free(filename_bin);
-    free_filters(filters, n_deletes);
-
+    fclose(fptr);
+    free_filters(filters, n_updates);
+    free_filters(updates, n_updates);
     // Retorna OK
     return OK;
 }

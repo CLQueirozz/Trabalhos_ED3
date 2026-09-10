@@ -137,3 +137,33 @@ void free_filters(Filter* filters, const int n_filters){
     for (int i = 0; i < n_filters; i++) free(filters[i].conditions);
     free(filters);
 }
+
+int apply_update(const Filter* update, Reg* reg, const int n_conditions){
+    int condition_field;
+    int condition_value;
+
+    for (int i = 0; i < n_conditions; i++){
+        condition_field = update->conditions[i].field;
+        condition_value = update->conditions[i].value;
+
+        switch (condition_field){
+            case IDPOPS_ByOf:
+                reg->idPoPs = condition_value;
+                break;
+            
+            case IDPOPSCONN_ByOf:
+                reg->idPopsConn = condition_value;
+                break;
+
+            case SPEED_ByOf:
+                reg->speed = condition_value;
+                break;
+
+            case UNIT_ByOf:
+                reg->unit = condition_value;
+                break;        
+        }
+    }
+
+    return OK;
+}
