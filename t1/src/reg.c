@@ -47,7 +47,7 @@ Reg build_reg(char buffer[200], Header header){
         reg.speed = atoi(speed);
     }
 
-    char* unit = strtok(NULL, " \n");
+    char* unit = strtok(NULL, "\r\n");
     if (unit == NULL || strcmp(unit, "NULO") == 0) {
         reg.unit = '$'; 
     } 

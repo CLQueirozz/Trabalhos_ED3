@@ -483,7 +483,6 @@ int func6(){
             header.next++;
         }
         i++;
-        header.pair_count++;
         }
     
     header.status = '1';
