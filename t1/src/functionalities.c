@@ -609,7 +609,7 @@ int func7(){
                     printf(" Reg: ");
                 }
 
-                apply_update(&reg, &(updates[i]), n_updates);  
+                apply_update(&(updates[i]), &reg, n_updates);  
                 fseek(fptr, -1*REG_SIZE, SEEK_CUR); 
                 write_reg(&reg, fptr);                 
                 found_reg = 1;
