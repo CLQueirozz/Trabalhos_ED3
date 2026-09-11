@@ -92,9 +92,16 @@ int write_reg_metadata(const Reg* reg, FILE* fptr){
     fwrite(&(reg->rem), CHAR_SIZE, 1, fptr);
     fwrite(&(reg->stack), INT_SIZE, 1, fptr);
 
-    // Pula os campos e deixa o fptr apontando pro próximo registro
-    int next_record_ByOf = 3*INT_SIZE + CHAR_SIZE;
-    fseek(fptr, next_record_ByOf, SEEK_CUR);
+    // preenche o lixo com $ e pula o resto do registro
+    int trash_size = 3*INT_SIZE + CHAR_SIZE;
+    char trash_char ='$';
+
+    for(int i = 0; i < trash_size; i++){
+        fwrite(&trash_char, CHAR_SIZE, 1, fptr);
+    }
+    
+    fseek(fptr, trash_size, SEEK_CUR);  // Pula o resto do registro
+
 
     return OK;
 }

@@ -508,7 +508,6 @@ int func7(){
     // Abre o arquivo e lê o header
     FILE* fptr = fopen(filename_bin, "rb+");
     
-
     if (fptr == NULL) 
         return something_went_wrong(FILE_ERROR, "func7", 10);
 
@@ -608,7 +607,7 @@ int func7(){
                     printf(" Reg: ");
                 }
 
-                apply_update(&(updates[i]), &reg, n_updates);  
+                apply_update(&(updates[i]), &reg, filters[i].m_conditions);  
                 fseek(fptr, -1*REG_SIZE, SEEK_CUR); 
                 write_reg(&reg, fptr);                 
                 found_reg = 1;

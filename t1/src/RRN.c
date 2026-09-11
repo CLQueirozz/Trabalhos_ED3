@@ -23,7 +23,6 @@ int empilhar(FILE* fptr, int RRN, Header *header) //função para empilhar
 
         header->stack = RRN;
         header->removed_count++;
-        header->pair_count--;
     }
     
     return OK;
