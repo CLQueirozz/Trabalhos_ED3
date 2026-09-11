@@ -607,7 +607,7 @@ int func7(){
                     printf(" Reg: ");
                 }
 
-                apply_update(&(updates[i]), &reg, filters[i].m_conditions);  
+                apply_update(&(updates[i]), &reg, updates[i].m_conditions);  
                 fseek(fptr, -1*REG_SIZE, SEEK_CUR); 
                 write_reg(&reg, fptr);                 
                 found_reg = 1;
