@@ -71,7 +71,7 @@ int build_filter(Filter* filter, char* command){
 
         token = strtok(NULL, " ");  // Valor do campo i
         strcpy(value, token);
-        value[strcspn(value, "\n")] = '\0';  // Tira o \n do fgets
+        value[strcspn(value, "\r\n")] = '\0';  // Tira o \n do fgets
 
         filter_result = field_value_to_condition(&(filter->conditions[i]), field, value);
         if (filter_result >= ERROR) return something_went_wrong(ERROR, "build_filter", 20);

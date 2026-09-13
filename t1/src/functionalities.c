@@ -582,6 +582,8 @@ int func7(){
     int found_reg;
     int reg_result;
     int match_result;
+    switch_status(&header, fptr);
+  
 
     for (int i = 0; i < n_updates; i++){    // Itera sobre cada busca
         fseek(fptr, HEADER_SIZE, SEEK_SET);
@@ -608,20 +610,23 @@ int func7(){
                 }
 
                 apply_update(&(updates[i]), &reg, updates[i].m_conditions);  
+            
                 fseek(fptr, -1*REG_SIZE, SEEK_CUR); 
                 write_reg(&reg, fptr);                 
                 found_reg = 1;
             }
         }
 
-        if (found_reg == 0) printf("%s", NO_RECORDS);
-        printf("\n");    
+        if (found_reg == 0) printf("%s", NO_RECORDS);  
     }
+    switch_status(&header, fptr);
+    write_header(&header, fptr);
+    fclose(fptr);
     BinarioNaTela(filename_bin);
     free(filename_bin);
-    fclose(fptr);
     free_filters(filters, n_updates);
     free_filters(updates, n_updates);
+
     // Retorna OK
     return OK;
 }
