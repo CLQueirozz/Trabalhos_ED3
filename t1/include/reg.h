@@ -17,8 +17,8 @@ typedef struct{
     char unit;
 }Reg;
 
-Reg create_reg();
-Reg build_reg(char buffer[200], Header header);
+int build_reg_from_csv(char* buffer, Reg* reg);
+Reg build_reg_from_stdin(char* buffer);
 int write_reg(const Reg* reg, FILE* fptr);
 int write_reg_metadata(const Reg* reg, FILE* fptr);
 int read_reg(Reg* reg, int ignore_rem, FILE* fptr);

@@ -5,55 +5,62 @@
 #include <reg.h>
 
 
-// Reg default
-Reg create_reg(){
-    Reg reg;
-    reg.rem = '0';
-    reg.stack = NULL_INT;
-    reg.idPoPs = NULL_INT;
-    reg.idPopsConn = NULL_INT;
-    reg.speed = NULL_INT;
-    reg.unit = NULL_CHAR;
+// Constroi um struct Reg a partir de uma linha de csv
+int build_reg_from_csv(char* buffer, Reg* reg){
+    char* ptr = buffer;
 
-    return reg;
+    // Lê o idPoPs
+    char* token = strsep(&ptr, ",");
+    if (token != NULL) {
+        if (*token == '\0') reg->idPoPs = NULL_INT;
+        else reg->idPoPs = atoi(token);
+    } else return exit_with_error(ERROR, "build_reg_from_csv", 0);
+
+    // Lê o idPoPsConn
+    token = strsep(&ptr, ",");
+    if (token != NULL) {
+        if (*token == '\0') reg->idPopsConn = NULL_INT;
+        else reg->idPopsConn = atoi(token);
+    } else return exit_with_error(ERROR, "build_reg_from_csv", 1);
+
+    // Lê a velocidade
+    token = strsep(&ptr, ",");
+    if (token != NULL) {
+        if (*token == '\0') reg->speed = NULL_INT;
+        else reg->speed = atoi(token);
+    } else return exit_with_error(ERROR, "build_reg_from_csv", 2);
+
+    // Lê a unidadeMedida
+    token = strsep(&ptr, "\n\r");
+    if (token != NULL) {
+        if (*token == '\0') reg->unit = NULL_CHAR;
+        else reg->unit = token[0];
+    } else return exit_with_error(ERROR, "build_reg_from_csv", 3);
+
+    return OK;
 }
 
-Reg build_reg(char buffer[200], Header header){
+// Constroi um struct Reg a partir de uma entrada do usuário
+Reg build_reg_from_stdin(char* buffer){
     Reg reg;
     reg.rem = '0';
     reg.stack = NULL_INT;
 
     char* idPoPs = strtok(buffer, " ");
-    if (idPoPs == NULL || strcmp(idPoPs, "NULO") == 0) {
-        reg.idPoPs = NULL_INT;
-    } 
-    else {
-        reg.idPoPs = atoi(idPoPs);
-    }
-
+    if (idPoPs == NULL || strcmp(idPoPs, NULO_str) == 0) reg.idPoPs = NULL_INT;
+    else reg.idPoPs = atoi(idPoPs);
+    
     char* idPopsConn = strtok(NULL, " ");
-    if (idPopsConn == NULL || strcmp(idPopsConn, "NULO") == 0) {
-        reg.idPopsConn = NULL_INT;
-    } 
-    else {
-        reg.idPopsConn = atoi(idPopsConn);
-    }
+    if (idPopsConn == NULL || strcmp(idPopsConn, NULO_str) == 0) reg.idPopsConn = NULL_INT;
+    else reg.idPopsConn = atoi(idPopsConn);
 
     char* speed = strtok(NULL, " ");
-    if (speed == NULL || strcmp(speed, "NULO") == 0) {
-        reg.speed = NULL_INT;
-    } 
-    else {
-        reg.speed = atoi(speed);
-    }
+    if (speed == NULL || strcmp(speed, NULO_str) == 0) reg.speed = NULL_INT;
+    else reg.speed = atoi(speed);
 
     char* unit = strtok(NULL, "\r\n");
-    if (unit == NULL || strcmp(unit, "NULO") == 0) {
-        reg.unit = '$'; 
-    } 
-    else {
-        reg.unit = unit[1];
-    }
+    if (unit == NULL || strcmp(unit, NULO_str) == 0) reg.unit = '$'; 
+    else reg.unit = unit[1];
 
     return reg;
 }
@@ -65,11 +72,8 @@ Reg build_reg(char buffer[200], Header header){
 int write_reg(const Reg* reg, FILE* fptr){
 
     if (fptr == NULL)
-        return something_went_wrong(FILE_ERROR, "write_reg", 1);
+        return exit_with_error(FILE_ERROR, "write_reg", 1);
 
-    int eof = feof(fptr);
-    if (eof == EOF)
-        return something_went_wrong(FEOF_ERROR, "write_reg", 2);
 
     fwrite(&(reg->rem), CHAR_SIZE, 1, fptr);
     fwrite(&(reg->stack), INT_SIZE, 1, fptr);
@@ -87,7 +91,7 @@ int write_reg(const Reg* reg, FILE* fptr){
 int write_reg_metadata(const Reg* reg, FILE* fptr){
 
     if (fptr == NULL)
-    return something_went_wrong(FILE_ERROR, "write_reg_metadata", 1);
+    return exit_with_error(FILE_ERROR, "write_reg_metadata", 1);
 
     fwrite(&(reg->rem), CHAR_SIZE, 1, fptr);
     fwrite(&(reg->stack), INT_SIZE, 1, fptr);
@@ -112,11 +116,7 @@ int write_reg_metadata(const Reg* reg, FILE* fptr){
 int read_reg(Reg* reg, int ignore_rem, FILE* fptr){
 
     if (fptr == NULL)
-        return something_went_wrong(FILE_ERROR, "read_reg", 1);
-
-    int eof = feof(fptr);
-    if (eof == EOF)
-        return something_went_wrong(FEOF_ERROR, "write_reg", 2);
+        return exit_with_error(FILE_ERROR, "read_reg", 1);
 
     fread(&(reg->rem), 1, 1, fptr);
 

@@ -9,7 +9,7 @@
 #include "filter.h"
 #include "reg.h"
 #include "header.h"
-#include "RRN.h"
+#include "rrn.h"
 
 static const char NO_RECORDS[25] = "Registro inexistente.\n";
 

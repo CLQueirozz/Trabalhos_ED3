@@ -22,7 +22,7 @@ Header create_header(const char status){
 // Obs: fptr irá voltar apontando para o primeiro byte do primeiro registro!!!
 int write_header(const Header* header, FILE* fptr){
     if (fptr == NULL)
-        return something_went_wrong(FILE_ERROR, "write_header", 1);
+        return exit_with_error(FILE_ERROR, "write_header", 1);
 
     // Volta para o primeiro byte do binário
     fseek(fptr, 0, SEEK_SET);
@@ -44,7 +44,7 @@ int write_header(const Header* header, FILE* fptr){
 int read_header(Header* header, FILE* fptr){
 
     if (fptr == NULL)
-        return something_went_wrong(FILE_ERROR, "read_header", 1);
+        return exit_with_error(FILE_ERROR, "read_header", 1);
 
     // Voltar para o primeiro byte do binário
     fseek(fptr, 0, SEEK_SET);
@@ -65,7 +65,7 @@ int read_header(Header* header, FILE* fptr){
 int switch_status(Header* header, FILE* fptr){
 
     if (fptr == NULL)
-        return something_went_wrong(FILE_ERROR, "switch_status", 1);
+        return exit_with_error(FILE_ERROR, "switch_status", 1);
 
     // Voltar para o primeiro byte do binário
     fseek(fptr, 0, SEEK_SET);

@@ -9,15 +9,23 @@
 #include "reg.h"
 #include "header.h"
 
+enum FIELD{
+    IDPOPS = 1,
+    IDPOPSCONN = 2,
+    SPEED = 3,
+    UNIT = 4
+};
+
 typedef struct{
-    int field;    // Campo do filtro
-    int value;    // Valor procurado
+    enum FIELD field;    // Campo do filtro
+    int value;           // Valor procurado
 }Condition;
 
 typedef struct{
-    int m_conditions;           // Quantidade de condições que estarao no filtro
+    int m_conditions;       // Quantidade de condições que estarao no filtro
     Condition* conditions;  // Conjunto de condições
 }Filter;
+
 
 static const char IDPOPS_str[8] = "idPoPs";
 static const char IDPOPSCONN_str[18] = "idPoPsConectado";
@@ -31,8 +39,6 @@ int reg_matches_filter(const Filter* filter, const Reg* reg);
 void print_condition(const Condition* condition);
 void print_filter(const Filter* filter);
 void free_filters(Filter* filters, const int n_filters);
-int apply_update(const Filter* update, Reg* reg, const int n_conditions);
+int apply_update(const Filter* update, Reg* reg);
 
 #endif
-
-

@@ -15,7 +15,7 @@ int process_command(const int command_num){
         case 5: result = func5(); break;
         case 6: result = func6(); break;
         case 7: result = func7(); break;
-        default: result = something_went_wrong(USER_ERROR, "process_command", 1);
+        default: result = exit_with_error(USER_ERROR, "process_command", 1);
     }
 
     return result;

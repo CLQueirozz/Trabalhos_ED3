@@ -6,7 +6,7 @@
 
 
 // Imprime erros para debug
-int something_went_wrong(const int error_code, const char* function_name, const int error_place){
+int exit_with_error(const int error_code, const char* function_name, const int error_place){
 
     if (DEBUG >= ERROR){
         switch (error_code){
@@ -20,14 +20,8 @@ int something_went_wrong(const int error_code, const char* function_name, const 
             case INCONSISTENT_ERROR: 
                 printf("Arquivo inconsistente"); break;
 
-            case VARIABLE_ERROR: 
-                printf("Variavel invalida"); break;
-
             case USER_ERROR:
                 printf("Usuário digitou algo errado"); break;
-
-            case FEOF_ERROR:
-                printf("O fptr está no fim do arquivo"); break;
 
             default: 
                 printf("Algo deu errado"); break;

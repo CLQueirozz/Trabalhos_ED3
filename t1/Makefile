@@ -9,7 +9,7 @@ FUN = /functionalities
 REG = /reg
 HDR = /header
 FIL = /filter
-RRN = /RRN
+RRN = /rrn
 
 
 all:

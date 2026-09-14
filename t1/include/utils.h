@@ -18,16 +18,6 @@ enum SIZES {
 };
 
 
-enum BYTE_OFFSETS {
-    REM_ByOf = 0,
-    STACK_ByOf = 1,
-    IDPOPS_ByOf = 5,
-    IDPOPSCONN_ByOf = 9,
-    SPEED_ByOf = 13,
-    UNIT_ByOf = 17
-};
-
-
 enum CODES {
     OK = 10,                    // Execução funcionou
     OK_EMPTY = 11,              // Registro encontrado/lido, porém removido
@@ -38,12 +28,10 @@ enum CODES {
     MEMORY_ERROR = 31,          // Erro ao alocar memória
     FILE_ERROR = 32,            // Erro ao abrir/ler do arquivo
     INCONSISTENT_ERROR = 33,    // Arquivo inconsistente     
-    VARIABLE_ERROR = 34,        // Variável recebida em uma função estava corrompida
-    USER_ERROR = 35,            // Usuário digitou alguma coisa errado
-    FEOF_ERROR = 36,            // Estamos no fim do arquivo
+    USER_ERROR = 34,            // Usuário digitou alguma coisa errado
 
-    SHOW_FEW = 100,              // Rodar printfs de debug básicos
-    SHOW_ALL = 101,              // Rodar todos printfs de debug
+    SHOW_FEW = 100,             // Rodar printfs de debug básicos
+    SHOW_ALL = 101,             // Rodar todos printfs de debug
 };
 
 #define DEBUG 0
@@ -54,7 +42,7 @@ static const int NULL_INT = -1;
 static const char NULL_CHAR = '$';
 
 
-int something_went_wrong(const int error_code, const char* function_name, const int error_place);
+int exit_with_error(const int error_code, const char* function_name, const int error_place);
 void BinarioNaTela(char *arquivo);
 void ScanQuoteString(char *str);
 
