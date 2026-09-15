@@ -1,4 +1,4 @@
-//Integrantes da dupla:
+// Integrantes da dupla:
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
@@ -6,19 +6,19 @@
 #define FUN_H
 
 #include "utils.h"
-#include "filter.h"
 #include "reg.h"
+#include "filter.h"
 #include "header.h"
-#include "rrn.h"
+#include "stack.h"
 
 static const char NO_RECORDS[25] = "Registro inexistente.\n";
 
-int func1();
-int func2();
-int func3();
-int func4();
-int func5();
-int func6();
-int func7();
+void func1();
+void func2();
+void func3();
+void func4();
+void func5();
+void func6();
+void func7();
 
 #endif

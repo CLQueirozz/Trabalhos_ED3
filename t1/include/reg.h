@@ -17,11 +17,11 @@ typedef struct{
     char unit;
 }Reg;
 
+int write_reg(const Reg* reg, FILE* fptr);
+int write_reg_as_removed(const Reg* reg, FILE* fptr);
+int read_reg(Reg* reg, int ignore_rem, FILE* fptr);
 int build_reg_from_csv(char* buffer, Reg* reg);
 Reg build_reg_from_stdin(char* buffer);
-int write_reg(const Reg* reg, FILE* fptr);
-int write_reg_metadata(const Reg* reg, FILE* fptr);
-int read_reg(Reg* reg, int ignore_rem, FILE* fptr);
 void print_reg(const Reg* reg);
 
 #endif

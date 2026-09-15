@@ -2,69 +2,7 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include <reg.h>
-
-
-// Constroi um struct Reg a partir de uma linha de csv
-int build_reg_from_csv(char* buffer, Reg* reg){
-    char* ptr = buffer;
-
-    // Lê o idPoPs
-    char* token = strsep(&ptr, ",");
-    if (token != NULL) {
-        if (*token == '\0') reg->idPoPs = NULL_INT;
-        else reg->idPoPs = atoi(token);
-    } else return exit_with_error(ERROR, "build_reg_from_csv", 0);
-
-    // Lê o idPoPsConn
-    token = strsep(&ptr, ",");
-    if (token != NULL) {
-        if (*token == '\0') reg->idPopsConn = NULL_INT;
-        else reg->idPopsConn = atoi(token);
-    } else return exit_with_error(ERROR, "build_reg_from_csv", 1);
-
-    // Lê a velocidade
-    token = strsep(&ptr, ",");
-    if (token != NULL) {
-        if (*token == '\0') reg->speed = NULL_INT;
-        else reg->speed = atoi(token);
-    } else return exit_with_error(ERROR, "build_reg_from_csv", 2);
-
-    // Lê a unidadeMedida
-    token = strsep(&ptr, "\n\r");
-    if (token != NULL) {
-        if (*token == '\0') reg->unit = NULL_CHAR;
-        else reg->unit = token[0];
-    } else return exit_with_error(ERROR, "build_reg_from_csv", 3);
-
-    return OK;
-}
-
-// Constroi um struct Reg a partir de uma entrada do usuário
-Reg build_reg_from_stdin(char* buffer){
-    Reg reg;
-    reg.rem = '0';
-    reg.stack = NULL_INT;
-
-    char* idPoPs = strtok(buffer, " ");
-    if (idPoPs == NULL || strcmp(idPoPs, NULO_str) == 0) reg.idPoPs = NULL_INT;
-    else reg.idPoPs = atoi(idPoPs);
-    
-    char* idPopsConn = strtok(NULL, " ");
-    if (idPopsConn == NULL || strcmp(idPopsConn, NULO_str) == 0) reg.idPopsConn = NULL_INT;
-    else reg.idPopsConn = atoi(idPopsConn);
-
-    char* speed = strtok(NULL, " ");
-    if (speed == NULL || strcmp(speed, NULO_str) == 0) reg.speed = NULL_INT;
-    else reg.speed = atoi(speed);
-
-    char* unit = strtok(NULL, "\r\n");
-    if (unit == NULL || strcmp(unit, NULO_str) == 0) reg.unit = '$'; 
-    else reg.unit = unit[1];
-
-    return reg;
-}
-
+#include "reg.h"
 
 
 // Escreve registro em disco 
@@ -72,7 +10,7 @@ Reg build_reg_from_stdin(char* buffer){
 int write_reg(const Reg* reg, FILE* fptr){
 
     if (fptr == NULL)
-        return exit_with_error(FILE_ERROR, "write_reg", 1);
+        return return_error(FILE_ERROR, "write_reg", 1);
 
 
     fwrite(&(reg->rem), CHAR_SIZE, 1, fptr);
@@ -86,12 +24,12 @@ int write_reg(const Reg* reg, FILE* fptr){
 }
 
 
-// Escreve metadados do registro (removido, pilha_RRN) em disco 
+// Escreve metadados do registro (removido, pilha_RRN) mais o lixo ('$') em disco 
 // Obs: fptr tem que estar já apontando para o início do registro, e irá voltar apontando para o primeiro byte do próximo registro!!!
-int write_reg_metadata(const Reg* reg, FILE* fptr){
+int write_reg_as_removed(const Reg* reg, FILE* fptr){
 
     if (fptr == NULL)
-    return exit_with_error(FILE_ERROR, "write_reg_metadata", 1);
+    return return_error(FILE_ERROR, "write_reg_as_removed", 1);
 
     fwrite(&(reg->rem), CHAR_SIZE, 1, fptr);
     fwrite(&(reg->stack), INT_SIZE, 1, fptr);
@@ -116,7 +54,7 @@ int write_reg_metadata(const Reg* reg, FILE* fptr){
 int read_reg(Reg* reg, int ignore_rem, FILE* fptr){
 
     if (fptr == NULL)
-        return exit_with_error(FILE_ERROR, "read_reg", 1);
+        return return_error(FILE_ERROR, "read_reg", 1);
 
     fread(&(reg->rem), 1, 1, fptr);
 
@@ -134,6 +72,72 @@ int read_reg(Reg* reg, int ignore_rem, FILE* fptr){
     fread(&(reg->unit), CHAR_SIZE, 1, fptr);
 
     return OK;
+}
+
+
+// Constroi um struct Reg a partir de uma linha de csv
+int build_reg_from_csv(char* buffer, Reg* reg){
+    char* ptr = buffer;
+
+    // Lê o idPoPs
+    char* token = strsep(&ptr, ",");
+    if (token != NULL) {
+        if (*token == '\0') reg->idPoPs = NULL_INT;
+        else reg->idPoPs = atoi(token);
+    } 
+    else return return_error(ERROR, "build_reg_from_csv", 0);
+
+    // Lê o idPoPsConn
+    token = strsep(&ptr, ",");
+    if (token != NULL) {
+        if (*token == '\0') reg->idPopsConn = NULL_INT;
+        else reg->idPopsConn = atoi(token);
+    } 
+    else return return_error(ERROR, "build_reg_from_csv", 1);
+
+    // Lê a velocidade
+    token = strsep(&ptr, ",");
+    if (token != NULL) {
+        if (*token == '\0') reg->speed = NULL_INT;
+        else reg->speed = atoi(token);
+    } 
+    else return return_error(ERROR, "build_reg_from_csv", 2);
+
+    // Lê a unidadeMedida
+    token = strsep(&ptr, "\n\r");
+    if (token != NULL) {
+        if (*token == '\0') reg->unit = NULL_CHAR;
+        else reg->unit = token[0];
+    } 
+    else return return_error(ERROR, "build_reg_from_csv", 3);
+
+    return OK;
+}
+
+
+// Constroi um struct Reg a partir de uma entrada do usuário
+Reg build_reg_from_stdin(char* buffer){
+    Reg reg;
+    reg.rem = '0';
+    reg.stack = NULL_INT;
+
+    char* idPoPs = strtok(buffer, " ");
+    if (idPoPs == NULL || strcmp(idPoPs, NULO_str) == 0) reg.idPoPs = NULL_INT;
+    else reg.idPoPs = atoi(idPoPs);
+    
+    char* idPopsConn = strtok(NULL, " ");
+    if (idPopsConn == NULL || strcmp(idPopsConn, NULO_str) == 0) reg.idPopsConn = NULL_INT;
+    else reg.idPopsConn = atoi(idPopsConn);
+
+    char* speed = strtok(NULL, " ");
+    if (speed == NULL || strcmp(speed, NULO_str) == 0) reg.speed = NULL_INT;
+    else reg.speed = atoi(speed);
+
+    char* unit = strtok(NULL, "\r\n");
+    if (unit == NULL || strcmp(unit, NULO_str) == 0) reg.unit = '$'; 
+    else reg.unit = unit[1];
+
+    return reg;
 }
 
 

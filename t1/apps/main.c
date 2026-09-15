@@ -4,22 +4,6 @@
 
 #include "functionalities.h"
 
-int process_command(const int command_num){
-    int result;
-
-    switch (command_num){
-        case 1: result = func1(); break;
-        case 2: result = func2(); break;
-        case 3: result = func3(); break;
-        case 4: result = func4(); break;
-        case 5: result = func5(); break;
-        case 6: result = func6(); break;
-        case 7: result = func7(); break;
-        default: result = exit_with_error(USER_ERROR, "process_command", 1);
-    }
-
-    return result;
-}
 
 int main(){
 
@@ -29,10 +13,14 @@ int main(){
     char* token = strtok(command, " ");
     int command_num = atoi(token);    // Qual funcionalidade eh
 
-    int result = process_command(command_num);
-    if (result >= ERROR) printf("Falha no processamento do arquivo.\n");
-
-
+    switch (command_num){
+        case 1: func1(); break;
+        case 2: func2(); break;
+        case 3: func3(); break;
+        case 4: func4(); break;
+        case 5: func5(); break;
+        case 6: func6(); break;
+        case 7: func7(); break;
+    }
     return 0;
-
 }

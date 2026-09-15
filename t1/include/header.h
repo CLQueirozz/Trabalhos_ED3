@@ -15,9 +15,10 @@ typedef struct{
     int pair_count;
 }Header;
 
+
 Header create_header(const char status);
 int write_header(const Header* header, FILE* fptr);
 int read_header(Header* header, FILE* fptr);
-int switch_status(Header* header, FILE* fptr);
+int set_inconsistent_status(Header* header, FILE* fptr);
 
 #endif

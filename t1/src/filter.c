@@ -6,7 +6,7 @@
 
 
 // Converte uma unica condição do filtro "nomeCampo valorCampo" em um struct Condition
-int field_value_to_condition(Condition* condition, const char* field, const char* value){
+void field_value_to_condition(Condition* condition, const char* field, const char* value){
 
     int is_char = 0;
     int is_null = strcmp(value, NULO_str);
@@ -14,13 +14,13 @@ int field_value_to_condition(Condition* condition, const char* field, const char
     if (strcmp(field, IDPOPS_str) == 0)
         condition->field = IDPOPS;
     
-    else if (strcmp(field, IDPOPSCONN_str) == 0) 
+    if (strcmp(field, IDPOPSCONN_str) == 0) 
         condition->field = IDPOPSCONN;
     
-    else if (strcmp(field, SPEED_str) == 0)
+    if (strcmp(field, SPEED_str) == 0)
         condition->field = SPEED;
 
-    else if (strcmp(field, UNIT_str) == 0){
+    if (strcmp(field, UNIT_str) == 0){
         is_char = 1;
         condition->field = UNIT;
 
@@ -32,14 +32,11 @@ int field_value_to_condition(Condition* condition, const char* field, const char
         if (is_null == 0) condition->value = NULL_INT;
         else condition->value = atoi(value);
     }
-
-    return OK;
-
 }
 
 
 // Converte as m1 condições do WHERE (m1 nomeCampo_1 valorCampo_1 ... nomeCampo_m1 valorCampo_m1) em um struct Filter
-int build_filter(Filter* filter, char* command){
+int build_filter_from_stdin(Filter* filter, char* command){
     
     char *token = strtok(command, " ");
     int m_conditions = atoi(token);    // Quantas condições
@@ -47,14 +44,14 @@ int build_filter(Filter* filter, char* command){
     filter->conditions = malloc(m_conditions*sizeof(Condition));
 
     if (filter->conditions == NULL)
-        return exit_with_error(MEMORY_ERROR, "build_filter", 10);    
+        return return_error(MEMORY_ERROR, "build_filter_from_stdin", 10);    
 
     filter->m_conditions = m_conditions;
 
     char field[20];
     char value[10];
 
-    token = strtok(NULL, " ");  // Nome do primeiro campo
+    token = strtok(NULL, " ");  // Nome do campo 0
     int filter_result;
     int i = 0;
 
@@ -66,10 +63,9 @@ int build_filter(Filter* filter, char* command){
         strcpy(value, token);
         value[strcspn(value, "\r\n")] = '\0';  // Tira o \n do fgets
 
-        filter_result = field_value_to_condition(&(filter->conditions[i]), field, value);
-        if (filter_result >= ERROR) return exit_with_error(ERROR, "build_filter", 20);
+        field_value_to_condition(&(filter->conditions[i]), field, value);
 
-        token = strtok(NULL, " ");  // Nome do campo i+1, pode ser que não exista mais
+        token = strtok(NULL, " ");  // Nome do campo i+1 (pode ser que não exista mais)
 
         i++;
     }
@@ -89,39 +85,27 @@ int reg_matches_filter(const Filter* filter, const Reg* reg){
         
         switch (condition_field){
             case IDPOPS:
-                if (reg->idPoPs != condition_value) return NOT_MATCH;
+                if (reg->idPoPs != condition_value) 
+                    return NOT_MATCH;
                 break;
             
             case IDPOPSCONN:
-                if (reg->idPopsConn != condition_value) return NOT_MATCH;
+                if (reg->idPopsConn != condition_value) 
+                    return NOT_MATCH;
                 break;
 
             case SPEED:
-                if (reg->speed != condition_value) return NOT_MATCH;
+                if (reg->speed != condition_value) 
+                    return NOT_MATCH;
                 break;
 
             case UNIT:
-                if (reg->unit != condition_value) return NOT_MATCH;
+                if (reg->unit != condition_value) 
+                    return NOT_MATCH;
                 break;        
         }
     }
     return MATCH;
-}
-
-// Printa uma condição de filtro (para debug)
-void print_condition(const Condition* condition){
-    printf("{field: %d, ", condition->field);
-
-    if (condition->field != UNIT) printf("value: %d}, ", condition->value);
-    else printf("value: %c}, ", condition->value);
-}
-
-
-// Printa um filtro (para debug)
-void print_filter(const Filter* filter){
-    printf("{m: %d, conditions: [", filter->m_conditions);
-    for (int i = 0; i < filter->m_conditions; i++) print_condition(&(filter->conditions[i]));
-    printf("]}");
 }
 
 
@@ -131,8 +115,9 @@ void free_filters(Filter* filters, const int n_filters){
     free(filters);
 }
 
-// Recebe um struct Filter e atualiza o registro em memoria de acordo com o que estiver no Filter
-int apply_update(const Filter* update, Reg* reg){
+
+// Atualiza o registro em memoria de acordo com o que estiver no Filter
+void build_reg_from_update(const Filter* update, Reg* reg){
     int condition_field;
     int condition_value;
 
@@ -158,6 +143,5 @@ int apply_update(const Filter* update, Reg* reg){
                 break;        
         }
     }
-
-    return OK;
 }
+

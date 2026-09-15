@@ -30,8 +30,6 @@ enum CODES {
     INCONSISTENT_ERROR = 33,    // Arquivo inconsistente     
     USER_ERROR = 34,            // Usuário digitou alguma coisa errado
 
-    SHOW_FEW = 100,             // Rodar printfs de debug básicos
-    SHOW_ALL = 101,             // Rodar todos printfs de debug
 };
 
 #define DEBUG 0
@@ -41,9 +39,8 @@ static const char NULO_str[6] = "NULO";
 static const int NULL_INT = -1;
 static const char NULL_CHAR = '$';
 
-
-int exit_with_error(const int error_code, const char* function_name, const int error_place);
+int return_error(const int error_code, const char* function_name, const int error_place);
+void exit_with_error(FILE* fptr);
 void BinarioNaTela(char *arquivo);
-void ScanQuoteString(char *str);
 
 #endif

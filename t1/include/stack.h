@@ -9,7 +9,9 @@
 #include "header.h"
 #include "utils.h"
 
-int stack_rrn(int rrn, Header *header, FILE* fptr);
-int unstack_rrn(int rrn, Header *header, FILE* fptr);
+
+int stack_rrn(const int rrn, Header* header, FILE* fptr);
+int unstack_rrn(const int rrn, Header* header, FILE* fptr);
+
 
 #endif

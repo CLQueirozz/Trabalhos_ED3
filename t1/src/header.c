@@ -2,7 +2,7 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include <header.h>
+#include "header.h"
 
 // Header default
 Header create_header(const char status){
@@ -22,10 +22,9 @@ Header create_header(const char status){
 // Obs: fptr irá voltar apontando para o primeiro byte do primeiro registro!!!
 int write_header(const Header* header, FILE* fptr){
     if (fptr == NULL)
-        return exit_with_error(FILE_ERROR, "write_header", 1);
+        return return_error(FILE_ERROR, "write_header", 1);
 
-    // Volta para o primeiro byte do binário
-    fseek(fptr, 0, SEEK_SET);
+    fseek(fptr, 0, SEEK_SET); // Volta para o primeiro byte do binário
 
     fwrite(&(header->status), CHAR_SIZE, 1, fptr);
     fwrite(&(header->stack), INT_SIZE, 1, fptr);
@@ -37,17 +36,14 @@ int write_header(const Header* header, FILE* fptr){
 }
 
 
-
-
 // Lê header do disco
 // Obs: fptr irá voltar apontando para o primeiro byte do primeiro registro!!!
 int read_header(Header* header, FILE* fptr){
 
     if (fptr == NULL)
-        return exit_with_error(FILE_ERROR, "read_header", 1);
+        return return_error(FILE_ERROR, "read_header", 1);
 
-    // Voltar para o primeiro byte do binário
-    fseek(fptr, 0, SEEK_SET);
+    fseek(fptr, 0, SEEK_SET); // Volta para o primeiro byte do binário
 
     fread(&(header->status), CHAR_SIZE, 1, fptr);
     fread(&(header->stack), INT_SIZE, 1, fptr);
@@ -59,30 +55,20 @@ int read_header(Header* header, FILE* fptr){
 }
 
 
-
-// Muda o status do arquivo em memória e em disco
+// Muda o status do arquivo em memória e em disco para inconsistente
 // Obs: fptr irá voltar apontando para o primeiro byte do primeiro registro!!!
-int switch_status(Header* header, FILE* fptr){
+int set_inconsistent_status(Header* header, FILE* fptr){
 
     if (fptr == NULL)
-        return exit_with_error(FILE_ERROR, "switch_status", 1);
+        return return_error(FILE_ERROR, "set_inconsistent_status", 1);
 
-    // Voltar para o primeiro byte do binário
-    fseek(fptr, 0, SEEK_SET);
+    fseek(fptr, 0, SEEK_SET); // Volta para o primeiro byte do binário
 
-    if (header->status == 0){
-        header->status = 1;
-        fwrite(&(header->status), CHAR_SIZE, 1, fptr);
-    }
-
-    else {
-        header->status = 0;
-        fwrite(&(header->status), CHAR_SIZE, 1, fptr);
-    }
-    int jump = 4*INT_SIZE; // Pula para o próximo byte do header
-    fseek(fptr, jump, SEEK_CUR);
+    header->status = '0';
+    fwrite(&(header->status), CHAR_SIZE, 1, fptr);
+    
+    fseek(fptr, REG_SIZE, SEEK_SET); // Pula para o primeiro byte do primeiro registro
     return OK;
-
 }
 
 

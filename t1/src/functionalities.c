@@ -6,45 +6,32 @@
 
 
 // CREATE TABLE
-int func1(){
+void func1(){
 
     // Separa o comando em arquivoEntrada.csv arquivoSaida.bin
     char* token;
     
     token = strtok(NULL, " ");  // Nome do arquivo csv
-    char *filename_csv = malloc((strlen(token)+1)*sizeof(char));
-    if (filename_csv == NULL) 
-        return exit_with_error(MEMORY_ERROR, "func1", 0);
+    char filename_csv[30];
     strcpy(filename_csv, token);
 
-    token = strtok(NULL, "\n\r");  // Nome do arquivo bin
-    char *filename_bin = malloc((strlen(token)+1)*sizeof(char));
-    if (filename_bin == NULL) {
-        free(filename_csv);
-        return exit_with_error(MEMORY_ERROR, "func1", 10);
-    }
-
+    token = strtok(NULL, " \n\r");  // Nome do arquivo bin
+    char filename_bin[30];
     strcpy(filename_bin, token);
 
     // Abre os arquivos csv e bin
     FILE* fptr_csv = fopen(filename_csv, "r");
-    free(filename_csv);
-    if (fptr_csv == NULL){
-        free(filename_bin);
-        return exit_with_error(FILE_ERROR, "func1", 20);
-    }
-
+    if (fptr_csv == NULL) 
+        exit_with_error(fptr_csv);
+    
     FILE* fptr_bin = fopen(filename_bin, "wb");
-    if (fptr_bin == NULL){
-        free(filename_bin); fclose(fptr_csv);
-        return exit_with_error(FILE_ERROR, "func1", 30);
-    }
-
-    // Já escreve o Header no arquivo binário e marca como inconsistente
+    if (fptr_bin == NULL) 
+        exit_with_error(fptr_csv);
+    
+    // Já escreve o Header no arquivo binário como inconsistente
     Header header = create_header('0');
     if (write_header(&header, fptr_bin) >= ERROR){
-        free(filename_bin); fclose(fptr_csv); fclose(fptr_bin);
-        return exit_with_error(ERROR, "func1", 40);
+        fclose(fptr_csv); exit_with_error(fptr_bin);
     }
 
     // Lê o csv
@@ -55,15 +42,14 @@ int func1(){
     fgets(buffer, 78, fptr_csv);    // Linha de cabeçalho do csv
 
     while (fgets(buffer, 78, fptr_csv) != NULL){
+        // Converte a linha do csv em um registro
         if (build_reg_from_csv(buffer, &reg) >= ERROR){
-            free(filename_bin); fclose(fptr_csv); fclose(fptr_bin);
-            return exit_with_error(ERROR, "func1", 50);
+            fclose(fptr_csv); exit_with_error(fptr_bin);
         }
 
         // Escreve o registro em disco
         if (write_reg(&reg, fptr_bin) >= ERROR) {
-            free(filename_bin); fclose(fptr_csv); fclose(fptr_bin);
-            return exit_with_error(ERROR, "func1", 60);
+            fclose(fptr_csv); exit_with_error(fptr_bin);
         }
         
         header.next++;  // Atualiza o proximo RRN disponivel
@@ -77,38 +63,26 @@ int func1(){
     fclose(fptr_bin);
 
     BinarioNaTela(filename_bin);
-    free(filename_bin);
-
-    return OK;
 }
 
 
 // SELECT * FROM table
-int func2(){
+void func2(){
 
     // Lê o nome do arquivo arquivoEntrada.bin do comando
     char* token = strtok(NULL, " \n\r");  // Nome do arquivo
-
-    char* filename_bin = malloc((strlen(token)+2)*sizeof(char));
-    if (filename_bin == NULL) 
-        return exit_with_error(MEMORY_ERROR, "func2", 0);
+    char filename_bin[30];
     strcpy(filename_bin, token);
 
     // Abre o arquivo e lê o header
     FILE* fptr = fopen(filename_bin, "rb");
-    free(filename_bin);
     if (fptr == NULL) 
-        return exit_with_error(FILE_ERROR, "func2", 10);
+        exit_with_error(fptr);
 
     Header header;
-    if (read_header(&header, fptr) >= ERROR){
-        fclose(fptr); return exit_with_error(ERROR, "func2", 20);
-    }
-
-    if (header.status == '0'){
-        fclose(fptr); return exit_with_error(INCONSISTENT_ERROR, "func2", 30);
-    }
-
+    if (read_header(&header, fptr) >= ERROR)
+        exit_with_error(fptr);
+    
     // Percorre o arquivo e lê os registros
     Reg reg;
     int found_record = 0;
@@ -116,9 +90,8 @@ int func2(){
     for (int j = 0; j < header.next; j++){  // Itera sobre os registros do arquivo
         int reg_result = read_reg(&reg, 1, fptr);
 
-        if (reg_result >= ERROR){
-            fclose(fptr); return exit_with_error(ERROR, "func2", 40);
-        }
+        if (reg_result >= ERROR)
+            exit_with_error(fptr);
         
         if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
 
@@ -126,21 +99,19 @@ int func2(){
         found_record = 1;
     }
 
-    if (found_record == 0) printf("%s", NO_RECORDS);    
-    fclose(fptr);
+    if (found_record == 0) 
+        printf("%s", NO_RECORDS);
 
-    return OK;
+    fclose(fptr);
 }
 
 
 // SELECT * FROM table WHERE ...
-int func3(){
+void func3(){
 
     // Separa o comando em arquivoEntrada.bin e n
     char* token = strtok(NULL, " ");  // Nome do arquivo bin
-    char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
-    if (filename_bin == NULL) 
-        return exit_with_error(MEMORY_ERROR, "func3", 0);
+    char filename_bin[30];
     strcpy(filename_bin, token);
 
     token = strtok(NULL, " \n\r");  // Quantos selects são
@@ -148,39 +119,24 @@ int func3(){
 
     // Abre o arquivo binario e lê o header
     FILE* fptr = fopen(filename_bin, "rb");
-    free(filename_bin);
     if (fptr == NULL) 
-        return exit_with_error(FILE_ERROR, "func3", 10);
+        exit_with_error(fptr);
 
     Header header;
-    if (read_header(&header, fptr) >= ERROR){
-        fclose(fptr);
-        return exit_with_error(ERROR, "func3", 20);
-    }
-
-    if (header.status == '0') {
-        fclose(fptr);
-        return exit_with_error(INCONSISTENT_ERROR, "func3", 30);
-    }
-
+    if (read_header(&header, fptr) >= ERROR)
+        exit_with_error(fptr);
+    
     // Percorre as n buscas e guarda os filtros
     char buffer[200];
     Filter* filters = malloc(n_selects*sizeof(Filter));
-    if (filters == NULL) {
-        fclose(fptr);
-        return exit_with_error(MEMORY_ERROR, "func3", 40);
-    }
+    if (filters == NULL)
+        exit_with_error(fptr);
 
     for (int i = 0; i < n_selects; i++){
-        if (fgets(buffer, 198, stdin) == NULL){
-            fclose(fptr); free_filters(filters, n_selects);
-            return exit_with_error(ERROR, "func3", 50);
+        // Lê o filtro da tela e converte em um struct filter
+        if (fgets(buffer, 198, stdin) == NULL || build_filter_from_stdin(&(filters[i]), buffer) >= ERROR){
+            free_filters(filters, n_selects); exit_with_error(fptr);
         }
-
-        if (build_filter(&(filters[i]), buffer) >= ERROR){
-            fclose(fptr); free_filters(filters, n_selects);
-            return exit_with_error(ERROR, "func3", 60);
-        }         
     }
 
     // Para cada uma das buscas, percorre o arquivo
@@ -194,8 +150,7 @@ int func3(){
             int reg_result = read_reg(&reg, 1, fptr);
 
             if (reg_result >= ERROR){
-                fclose(fptr); free_filters(filters, n_selects);
-                return exit_with_error(ERROR, "func3", 70);
+                free_filters(filters, n_selects); exit_with_error(fptr);
             }
 
             if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
@@ -206,25 +161,23 @@ int func3(){
             }
         }
 
-        if (found_reg == 0) printf("%s", NO_RECORDS);
+        if (found_reg == 0) 
+            printf("%s", NO_RECORDS);
+
         printf("\n");    
     }
     
     fclose(fptr);
     free_filters(filters, n_selects);
-
-    return OK;
 }
 
 
 // SELECT * FROM table WHERE RRN = ...
-int func4(){
+void func4(){
 
      // Separa o comando em arquivoEntrada.bin e RRN
     char* token = strtok(NULL, " ");  // Nome do arquivo
-    char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
-    if (filename_bin == NULL) 
-        return exit_with_error(MEMORY_ERROR, "func4", 0);
+    char filename_bin[30];
     strcpy(filename_bin, token);
 
     token = strtok(NULL, "\n\r");  // Qual o RRN do registro que deseja buscar
@@ -232,26 +185,18 @@ int func4(){
 
     // Abre o arquivo e lê o header
     FILE* fptr = fopen(filename_bin, "rb");
-    free(filename_bin);
 
     if (fptr == NULL) 
-        return exit_with_error(FILE_ERROR, "func4", 10);
+        exit_with_error(fptr);
 
     Header header;
-    if (read_header(&header, fptr) >= ERROR) {
-        fclose(fptr);
-        return exit_with_error(ERROR, "func4", 20);
-    }
-
-    if (header.status == '0') {
-        fclose(fptr);
-        return exit_with_error(INCONSISTENT_ERROR, "func4", 30);
-    }
+    if (read_header(&header, fptr) >= ERROR)
+        exit_with_error(fptr);
 
     if (rrn >= header.next){    // RRN inexistente
         printf("%s", NO_RECORDS);
         fclose(fptr);
-        return OK_EMPTY;
+        return;
     }
 
     int jump = HEADER_SIZE + rrn*REG_SIZE;
@@ -259,78 +204,54 @@ int func4(){
 
     Reg reg;
     int reg_result = read_reg(&reg, 1, fptr);
-    fclose(fptr);
 
     if (reg_result >= ERROR)
-        return exit_with_error(ERROR, "func4", 40);
-        
+        exit_with_error(fptr);
+    
+    fclose(fptr);
+
     if (reg_result == OK_EMPTY){    // RRN deletado
         printf("%s", NO_RECORDS);
-        return OK_EMPTY;
+        return;
     }
 
-    if (reg_result == OK){
-        print_reg(&reg);
-        return OK;
-    }
-   
-    return OK;
+    print_reg(&reg);   
 }
 
 
 // DELETE FROM table WHERE ...
-int func5(){
+void func5(){
 
     // Separa o comando em arquivoEntrada.bin e n
     char* token = strtok(NULL, " ");  // Nome do arquivo bin
-    char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
-    if (filename_bin == NULL) 
-        return exit_with_error(MEMORY_ERROR, "func5", 0);
+    char filename_bin[30];
     strcpy(filename_bin, token);
 
     token = strtok(NULL, " \n\r");  // Quantos deletes são
     int n_deletes = atoi(token);
 
-    // Abre o arquivo e lê o header
+    // Abre o arquivo, lê o header, troca para inconsistente
     FILE* fptr = fopen(filename_bin, "rb+");
     
-    if (fptr == NULL) {
-        free(filename_bin);
-        return exit_with_error(FILE_ERROR, "func5", 10);
-    }
+    if (fptr == NULL)
+        exit_with_error(fptr);
 
     Header header;
-    if (read_header(&header, fptr) >= ERROR){
-        free(filename_bin); fclose(fptr);
-        return exit_with_error(ERROR, "func5", 20);
-    }
-
-    if (header.status == '0'){
-        free(filename_bin); fclose(fptr);
-        return exit_with_error(INCONSISTENT_ERROR, "func5", 30);
-    }
-
-    switch_status(&header, fptr);
+    if (read_header(&header, fptr) >= ERROR || set_inconsistent_status(&header, fptr) >= ERROR)
+        exit_with_error(fptr);
 
     // Percorre as n buscas e guarda os filtros
     char buffer[200];
     int i = 0;
     Filter* filters = malloc(n_deletes*sizeof(Filter));
-    if (filters == NULL){
-        free(filename_bin); fclose(fptr);
-        return exit_with_error(MEMORY_ERROR, "func5", 40);
-    }
-
+    if (filters == NULL)
+        exit_with_error(fptr);
+    
     for (int i = 0; i < n_deletes; i++){
-        if (fgets(buffer, 198, stdin) == NULL){
-            free(filename_bin); fclose(fptr); free_filters(filters, n_deletes);
-            return exit_with_error(ERROR, "func5", 50);
+        // Lê o filtro da tela e converte em um struct filter
+        if (fgets(buffer, 198, stdin) == NULL || build_filter_from_stdin(&(filters[i]), buffer) >= ERROR){
+            free_filters(filters, n_deletes); exit_with_error(fptr);
         }
-
-        if(build_filter(&(filters[i]), buffer) >= ERROR){
-            free(filename_bin); fclose(fptr); free_filters(filters, n_deletes);
-            return exit_with_error(ERROR, "func5", 60);
-        }         
     }
 
     // Para cada uma dos deletes, percorre o arquivo
@@ -343,102 +264,75 @@ int func5(){
             int reg_result = read_reg(&reg, 1, fptr);
 
             if (reg_result >= ERROR){
-                free(filename_bin); fclose(fptr); free_filters(filters, n_deletes);
-                return exit_with_error(ERROR, "func5", 70);
+                free_filters(filters, n_deletes); exit_with_error(fptr);
             }
 
             if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
 
-            if (reg_matches_filter(&(filters[i]), &reg) == MATCH){
-                if (stack_rrn(j, &header, fptr) >=  ERROR){
-                    free(filename_bin); fclose(fptr); free_filters(filters, n_deletes);
-                    return exit_with_error(ERROR, "func5", 80);
-                }
-                
+            // Verifica se o filtro bate com o registro lido, e caso sim, deleta ele
+            if (reg_matches_filter(&(filters[i]), &reg) == MATCH && stack_rrn(j, &header, fptr) >= ERROR){
+                free_filters(filters, n_deletes); exit_with_error(fptr);
             }
         }
-
     }
+
     header.status = '1';
-    write_header(&header, fptr);
+    write_header(&header, fptr);    // Atualiza o cabeçalho
     fclose(fptr);
     free_filters(filters, n_deletes);
 
     BinarioNaTela(filename_bin);
-    free(filename_bin);
-   
-    return OK;
 }
 
 // INSERT INTO table (...)
-int func6(){
+void func6(){
 
     // Separa o comando em arquivoEntrada.bin e n
     char* token = strtok(NULL, " ");  // Nome do arquivo
-    char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
-    if (filename_bin == NULL) 
-        return exit_with_error(MEMORY_ERROR, "func6", 0);
+    char filename_bin[30];
     strcpy(filename_bin, token);
 
     token = strtok(NULL, " ");  // Quantos inserts são
     int n_inserts = atoi(token);
 
-    // Abre o arquivo e lê o header
+    // Abre o arquivo, lê o header, troca para inconsistente
     FILE* fptr = fopen(filename_bin, "rb+");
     
-    if (fptr == NULL) {
-        free(filename_bin);
-        return exit_with_error(FILE_ERROR, "func6", 10);
-    }
+    if (fptr == NULL)
+        exit_with_error(fptr);
 
     Header header;
-    if (read_header(&header, fptr) >= ERROR){
-        free(filename_bin); fclose(fptr);
-        return exit_with_error(ERROR, "func6", 20);
-    }
-
-    if (header.status == '0'){
-        free(filename_bin); fclose(fptr);
-        return exit_with_error(INCONSISTENT_ERROR, "func6", 30);
-    }
-    switch_status(&header, fptr);
+    if (read_header(&header, fptr) >= ERROR || set_inconsistent_status(&header, fptr) >= ERROR)
+        exit_with_error(fptr);
 
     // Percorre os n registros inseridos
     char buffer[200];
     int i = 0;
 
     for (int i = 0; i < n_inserts; i++){
-        if (fgets(buffer, 198, stdin) == NULL){
-            free(filename_bin); fclose(fptr);
-            return exit_with_error(ERROR, "func6", 40);
-        }
+        if (fgets(buffer, 198, stdin) == NULL)
+            exit_with_error(fptr);
 
         Reg reg = build_reg_from_stdin(buffer);
         int free_rrn = header.stack; // Pega o RRN livre da pilha
 
         // Caso onde a pilha não está vazia (insere no topo da pilha)
         if(free_rrn != -1) {
-            if(unstack_rrn(free_rrn, &header, fptr) >= ERROR){
-                free(filename_bin); fclose(fptr);
-                return exit_with_error(ERROR, "func6", 50);
-            }
+            if(unstack_rrn(free_rrn, &header, fptr) >= ERROR)
+                exit_with_error(fptr);
 
             fseek(fptr, HEADER_SIZE + free_rrn * REG_SIZE, SEEK_SET); // Usa o valor salvo
 
-            if (write_reg(&reg, fptr) >= ERROR){
-                free(filename_bin); fclose(fptr);
-                return exit_with_error(ERROR, "func6", 60);
-            }  
+            if (write_reg(&reg, fptr) >= ERROR)
+                exit_with_error(fptr);
         }
 
         // Caso onde a pilha está vazia (insere no fim do arquivo)
         else {
             fseek(fptr, 0, SEEK_END);
 
-            if (write_reg(&reg, fptr) >= ERROR){
-                free(filename_bin); fclose(fptr);
-                return exit_with_error(ERROR, "func6", 70);
-            }
+            if (write_reg(&reg, fptr) >= ERROR)
+                exit_with_error(fptr);
 
             header.next++;
         }
@@ -449,70 +343,51 @@ int func6(){
     fclose(fptr);
 
     BinarioNaTela(filename_bin);
-    free(filename_bin);
-    return OK;
 }
 
 
 // UPDATE table SET (...) WHERE (...)
-int func7(){
+void func7(){
     // Separa o comando em arquivoEntrada.bin e n
     char* token = strtok(NULL, " ");  // Nome do arquivo
-    char *filename_bin = malloc((strlen(token)+2)*sizeof(char));
-    if (filename_bin == NULL) 
-        return exit_with_error(MEMORY_ERROR, "func7", 0);
+    char filename_bin[30];
     strcpy(filename_bin, token);
 
     token = strtok(NULL, " ");  // Quantos updates são
     int n_updates = atoi(token);
 
-    // Abre o arquivo e lê o header
+    // Abre o arquivo, lê o header, troca para inconsistente
     FILE* fptr = fopen(filename_bin, "rb+");
     
-    if (fptr == NULL) {
-        free(filename_bin);
-        return exit_with_error(FILE_ERROR, "func7", 10);
-    }
+    if (fptr == NULL)
+        exit_with_error(fptr);
 
     Header header;
-    if (read_header(&header, fptr) >= ERROR) {
-        free(filename_bin); fclose(fptr);
-        return exit_with_error(ERROR, "func7", 20);
-    }
+    if (read_header(&header, fptr) >= ERROR || set_inconsistent_status(&header, fptr) >= ERROR)
+        exit_with_error(fptr);
 
-    if (header.status == '0') {
-        free(filename_bin); fclose(fptr);
-        return exit_with_error(INCONSISTENT_ERROR, "func7", 30);
-    }
-
-    switch_status(&header, fptr);
-
-    // Percorre as n buscas e guarda os filtros
+    // Percorre as n buscas e guarda quais registros devem ser modificados (filters) 
+    // e o que deve ser modificado neles (updates)
     char buffer[200];
     Filter* filters = malloc(n_updates*sizeof(Filter));
     Filter* updates = malloc(n_updates*sizeof(Filter));
 
-    if (filters == NULL || updates == NULL) {
-        free(filename_bin); fclose(fptr);
-        return exit_with_error(MEMORY_ERROR, "func7", 40);
-    }
+    if (filters == NULL || updates == NULL)
+        exit_with_error(fptr);
 
     for (int i = 0; i < n_updates; i++){
         if(fgets(buffer, 198, stdin) == NULL){
-            free(filename_bin); fclose(fptr); free_filters(filters, n_updates); free_filters(updates, n_updates);
-            return exit_with_error(ERROR, "func7", 50);
+            free_filters(filters, n_updates); free_filters(updates, n_updates); exit_with_error(fptr);
         }
-        int filter_result = build_filter(&(filters[i]), buffer);
+        int filter_result = build_filter_from_stdin(&(filters[i]), buffer);
         
         if(fgets(buffer, 198, stdin) == NULL){
-            free(filename_bin); fclose(fptr); free_filters(filters, n_updates); free_filters(updates, n_updates);
-            return exit_with_error(ERROR, "func7", 60);
+            free_filters(filters, n_updates); free_filters(updates, n_updates); exit_with_error(fptr);
         }
-        int update_result = build_filter(&(updates[i]), buffer);       
+        int update_result = build_filter_from_stdin(&(updates[i]), buffer);       
 
         if(filter_result >= ERROR || update_result >= ERROR){
-            free(filename_bin); fclose(fptr); free_filters(filters, n_updates); free_filters(updates, n_updates);
-            return exit_with_error(ERROR, "func7", 70);
+            free_filters(filters, n_updates); free_filters(updates, n_updates); exit_with_error(fptr);
         }
     }
 
@@ -526,30 +401,25 @@ int func7(){
             int reg_result = read_reg(&reg, 1, fptr);
 
             if (reg_result >= ERROR){
-                free(filename_bin); fclose(fptr); free_filters(filters, n_updates); free_filters(updates, n_updates);
-                return exit_with_error(ERROR, "func7", 80);
+                free_filters(filters, n_updates); free_filters(updates, n_updates); exit_with_error(fptr);
             }
 
             if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
 
             if (reg_matches_filter(&(filters[i]), &reg) == MATCH){
-                apply_update(&(updates[i]), &reg);  
-                fseek(fptr, -1*REG_SIZE, SEEK_CUR); 
-                write_reg(&reg, fptr);
+                build_reg_from_update(&(updates[i]), &reg);  
+                fseek(fptr, -1*REG_SIZE, SEEK_CUR);
+                if (write_reg(&reg, fptr) >= ERROR){
+                    free_filters(filters, n_updates); free_filters(updates, n_updates); exit_with_error(fptr);
+                }
             }
         }
-
     }
     header.status = '1';
-    write_header(&header, fptr);
+    write_header(&header, fptr);    // Atualiza o cabeçalho
     fclose(fptr);
     free_filters(filters, n_updates);
     free_filters(updates, n_updates);
 
     BinarioNaTela(filename_bin);
-    free(filename_bin);
-
-    return OK;
 }
-
-

@@ -33,12 +33,10 @@ static const char SPEED_str[13] = "velocidade";
 static const char UNIT_str[16] = "unidadeMedida";
 
 
-int field_value_to_condition(Condition* condition, const char* field, const char* value);
-int build_filter(Filter* filter, char* command);
+void field_value_to_condition(Condition* condition, const char* field, const char* value);
+int build_filter_from_stdin(Filter* filter, char* command);
 int reg_matches_filter(const Filter* filter, const Reg* reg);
-void print_condition(const Condition* condition);
-void print_filter(const Filter* filter);
 void free_filters(Filter* filters, const int n_filters);
-int apply_update(const Filter* update, Reg* reg);
+void build_reg_from_update(const Filter* update, Reg* reg);
 
 #endif
