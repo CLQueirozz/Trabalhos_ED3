@@ -46,6 +46,10 @@ int read_header(Header* header, FILE* fptr){
     fseek(fptr, 0, SEEK_SET); // Volta para o primeiro byte do binário
 
     fread(&(header->status), CHAR_SIZE, 1, fptr);
+
+    if (header->status == '0')
+        return_error(INCONSISTENT_ERROR, "read_header", 2);
+
     fread(&(header->stack), INT_SIZE, 1, fptr);
     fread(&(header->next), INT_SIZE, 1, fptr);
     fread(&(header->removed_count), INT_SIZE, 1, fptr);

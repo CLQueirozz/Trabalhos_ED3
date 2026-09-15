@@ -2,8 +2,8 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#ifndef RRN_H
-#define RRN_H
+#ifndef STK_H
+#define STK_H
 
 #include "reg.h"
 #include "header.h"
