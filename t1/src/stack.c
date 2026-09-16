@@ -2,7 +2,7 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include "rrn.h"
+#include "stack.h"
 
 // Empilha um rrn na pilha de removidos
 int stack_rrn(const int rrn, Header* header, FILE* fptr){
