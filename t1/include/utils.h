@@ -35,6 +35,7 @@ enum CODES {
 #define DEBUG 0
 
 static const char NULO_str[6] = "NULO";
+static const char NO_RECORDS[25] = "Registro inexistente.\n";
 
 static const int NULL_INT = -1;
 static const char NULL_CHAR = '$';

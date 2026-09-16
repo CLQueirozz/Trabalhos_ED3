@@ -2,7 +2,14 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include "functionalities.h"
+#include "func1.h"
+#include "func2.h"
+#include "func3.h"
+#include "func4.h"
+#include "func5.h"
+#include "func6.h"
+#include "func7.h"
+
 
 
 int main(){

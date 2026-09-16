@@ -1,43 +1,20 @@
 APPS = ./apps
 BIN = ./bin
 INCLUDE = ./include
-OBJ = ./obj
-SRC = ./src
-
-UTL = /utils
-FUN = /functionalities
-REG = /reg
-HDR = /header
-FIL = /filter
-STK = /stack
-
+SRC_FUNC = ./src_func
+SRC_UTILS = ./src_utils
 
 all:
-	gcc -c $(SRC)$(UTL).c  -I $(INCLUDE)/ -o $(OBJ)$(UTL).o
-	gcc -c $(SRC)$(FUN).c  -I $(INCLUDE)/ -o $(OBJ)$(FUN).o
-	gcc -c $(SRC)$(REG).c  -I $(INCLUDE)/ -o $(OBJ)$(REG).o
-	gcc -c $(SRC)$(HDR).c  -I $(INCLUDE)/ -o $(OBJ)$(HDR).o
-	gcc -c $(SRC)$(FIL).c  -I $(INCLUDE)/ -o $(OBJ)$(FIL).o
-	gcc -c $(SRC)$(STK).c  -I $(INCLUDE)/ -o $(OBJ)$(STK).o
-	gcc $(APPS)/main.c $(OBJ)$(UTL).o $(OBJ)$(FUN).o $(OBJ)$(REG).o $(OBJ)$(HDR).o $(OBJ)$(FIL).o $(OBJ)$(STK).o -I $(INCLUDE) -o $(BIN)/run.exe -lm
-
+	gcc -o programaTrab $(APPS)/main.c $(SRC_FUNC)/*.c $(SRC_UTILS)/*.c -I $(INCLUDE) -lm
 
 run:
-	$(BIN)/run.exe
-
+	./programaTrab
 
 val:
-	gcc -c $(SRC)$(UTL).c  -I $(INCLUDE)/ -o $(OBJ)$(UTL).o
-	gcc -c $(SRC)$(FUN).c  -I $(INCLUDE)/ -o $(OBJ)$(FUN).o
-	gcc -c $(SRC)$(REG).c  -I $(INCLUDE)/ -o $(OBJ)$(REG).o
-	gcc -c $(SRC)$(HDR).c  -I $(INCLUDE)/ -o $(OBJ)$(HDR).o
-	gcc -c $(SRC)$(FIL).c  -I $(INCLUDE)/ -o $(OBJ)$(FIL).o
-	gcc -c $(SRC)$(STK).c  -I $(INCLUDE)/ -o $(OBJ)$(STK).o
-	gcc -g -O0 $(APPS)/main.c $(OBJ)$(UTL).o $(OBJ)$(FUN).o $(OBJ)$(REG).o $(OBJ)$(HDR).o $(OBJ)$(FIL).o $(OBJ)$(STK).o -I $(INCLUDE) -o $(BIN)/run.exe -lm
+	gcc -g -O0 -o programaTrab $(APPS)/main.c $(SRC_FUNC)/*.c $(SRC_UTILS)/*.c -I $(INCLUDE) -lm
 
 run_val:
-	valgrind -s --log-file="val_report.txt" --leak-check=full --show-leak-kinds=all --track-origins=yes bin/run.exe
+	valgrind -s --log-file="val_report.txt" --leak-check=full --show-leak-kinds=all --track-origins=yes ./programaTrab
 
 clean:
-	rm $(OBJ)/*.o
-	rm $(BIN)/*.exe
+	rm -f programaTrab val_report.txt
