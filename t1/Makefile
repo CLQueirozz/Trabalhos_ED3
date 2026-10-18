@@ -1,5 +1,4 @@
 APPS = ./apps
-BIN = ./bin
 INCLUDE = ./include
 SRC_FUNC = ./src_func
 SRC_UTILS = ./src_utils
