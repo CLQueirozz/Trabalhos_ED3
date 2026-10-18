@@ -13,7 +13,7 @@ int write_reg_pops(const RegPops* reg_pops, FILE* fptr_pops){
 
     fwrite(&(reg_pops->rem), CHAR_SIZE, 1, fptr_pops);
     fwrite(&(reg_pops->regSize), INT_SIZE, 1, fptr_pops);
-    fwrite(&(reg_pops->stack), INT_SIZE, 1, fptr_pops);
+    fwrite(&(reg_pops->stack), LONG_INT_SIZE, 1, fptr_pops);
     fwrite(&(reg_pops->idPoPs), INT_SIZE, 1, fptr_pops);
     fwrite(&(reg_pops->countryAbv), 2*CHAR_SIZE, 1, fptr_pops);
     fwrite(&(reg_pops->namePoPs), (strlen(reg_pops->namePoPs))*CHAR_SIZE, 1, fptr_pops);
@@ -37,9 +37,8 @@ int write_reg_pops_as_removed(const RegPops* reg_pops, FILE* fptr_pops){
 
     // Preenche o lixo com $
     int trash_size = (reg_pops->regSize) - (2*INT_SIZE + CHAR_SIZE);
-    char trash_char ='$';
 
-    fwrite(&trash_char, CHAR_SIZE, trash_size, fptr_pops);
+    fwrite(&NULL_CHAR, CHAR_SIZE, trash_size, fptr_pops);
 
     return OK;
 }
@@ -54,18 +53,18 @@ int read_reg_pops(RegPops* reg_pops, FILE* fptr_pops){
     fread(&(reg_pops->rem), CHAR_SIZE, 1, fptr_pops);
     fread(&(reg_pops->regSize), INT_SIZE, 1, fptr_pops);
 
-    // Se é para ignorar os removidos, retorna com flag de vazio
+    // Se está removido retorna com flag de vazio
     if (reg_pops->rem == '1'){
         int jump = reg_pops->regSize - (INT_SIZE + CHAR_SIZE);
         fseek(fptr_pops, jump, SEEK_CUR);    // Pula para o primeiro byte do próximo registro
         return OK_EMPTY;
     }
 
-    fread(&(reg_pops->stack), INT_SIZE, 1, fptr_pops);
+    fread(&(reg_pops->stack), LONG_INT_SIZE, 1, fptr_pops);
     fread(&(reg_pops->idPoPs), INT_SIZE, 1, fptr_pops);
     fread(&(reg_pops->countryAbv), 2*CHAR_SIZE, 1, fptr_pops);
 
-    int rest_of_reg_pops_len = reg_pops->regSize - (3*INT_SIZE + 3*CHAR_SIZE);
+    int rest_of_reg_pops_len = reg_pops->regSize - (2*INT_SIZE + LONG_INT_SIZE+ 3*CHAR_SIZE);
     char buffer[102];
         
     fread(&(buffer), rest_of_reg_pops_len, 1, fptr_pops);
@@ -86,7 +85,7 @@ int read_reg_pops(RegPops* reg_pops, FILE* fptr_pops){
 // Constroi um struct Reg a partir de uma linha de csv
 int build_reg_pops_from_csv(char* buffer, RegPops* reg_pops){
 
-    int reg_size = 20;  // 18 dos campos fixos + 2 pipes
+    int reg_size = SMALLEST_REG_SIZE_POPS;
 
     char* ptr = buffer;
     char* token = strsep(&ptr, ","); // Pula o contador
@@ -189,7 +188,7 @@ RegPops build_reg_pops_from_stdin(char* buffer){
         reg_pops.countryAbv[2] = '\0';
     }
 
-    reg_pops.regSize = 20 + strlen(reg_pops.namePoPs) + strlen(reg_pops.nameCountry);
+    reg_pops.regSize = SMALLEST_REG_SIZE_POPS + strlen(reg_pops.namePoPs) + strlen(reg_pops.nameCountry);
 
     return reg_pops;
 }

@@ -11,7 +11,7 @@
 typedef struct{
     char rem;
     int regSize;
-    int stack;
+    long int stack;
     int idPoPs;
     char countryAbv[2];
     char namePoPs[50];
