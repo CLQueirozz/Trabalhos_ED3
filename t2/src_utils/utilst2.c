@@ -2,7 +2,7 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include "utils.h"
+#include "utilst2.h"
 
 
 // Imprime erros para debug

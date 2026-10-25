@@ -2,14 +2,14 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include "header.h"
+#include "headert2.h"
 
 // HeaderPoPs default
 HeaderPoPs create_header_pops(const char status){
 
     HeaderPoPs header_pops;
     header_pops.status = status;
-    header_pops.next = 0;
+    header_pops.next = 25;
     header_pops.stack = -1;
     header_pops.num_pops = 0;
     header_pops.removed_count = 0;
@@ -114,14 +114,20 @@ int set_inconsistent_status_pops(HeaderPoPs* header_pops, FILE* fptr_data){
 
 
 // Muda o status do arquivo index em memória e em disco para inconsistente
-int set_inconsistent_status_index(HeaderIndex* header_index, FILE* fptr_index){
+int update_status_index(HeaderIndex* header_index, FILE* fptr_index){
 
     if (fptr_index == NULL)
         return return_error(INDEX_FILE_ERROR, "set_inconsistent_status_index", 1);
 
     fseek(fptr_index, 0, SEEK_SET); // Volta para o primeiro byte do binário
 
-    header_index->status = '0';
+    if(header_index->status == '0'){
+        header_index->status = '1';
+    }
+    if(header_index->status == '1'){
+        header_index->status = '0';
+    }
+    
     fwrite(&(header_index->status), CHAR_SIZE, 1, fptr_index);
     return OK;
 }

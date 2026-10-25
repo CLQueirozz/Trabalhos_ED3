@@ -177,7 +177,7 @@ RegPops build_reg_pops_from_stdin(char* buffer){
 
     buffer += (str_size + 1);
 
-    if (buffer[0] == 'N' || buffer[0] == 'n') {
+    if (strcmp(buffer, "") == 0) {
         reg_pops.countryAbv[0] = NULL_CHAR; reg_pops.countryAbv[1] = NULL_CHAR;
         str_size = 4;
     } 

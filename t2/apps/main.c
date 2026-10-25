@@ -20,13 +20,14 @@ int main(){
     int command_num = atoi(token);    // Qual funcionalidade eh
 
     switch (command_num){
-        case 1: func8(); break;
-        case 2: func9(); break;
-        case 3: func10(); break;
-        case 4: func11(); break;
-        case 5: func12(); break;
-        case 6: func13(); break;
-        case 7: func14(); break;
+        case 8: func8(); break;
+        case 9: func9(); break;
+        case 10: func10(); break;
+        case 11: func11(); break;
+        case 12: func12(); break;
+        case 13: func13(); break;
+        case 14: func14(); break;
+        default: puts("Caso não existe!");
     }
 
     return 0;

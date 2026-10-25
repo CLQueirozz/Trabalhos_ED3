@@ -5,8 +5,8 @@
 #ifndef RGI_H
 #define RGI_H
 
-#include "utils.h"
-#include "header.h"
+#include "utilst2.h"
+#include "headert2.h"
 
 
 typedef struct{

@@ -5,10 +5,10 @@
 #ifndef FUN13_H
 #define FUN13_H
 
-#include "utils.h"
+#include "utilst2.h"
 #include "reg_pops.h"
 #include "reg_index.h"
-#include "header.h"
+#include "headert2.h"
 
 void func13();
 

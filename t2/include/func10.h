@@ -5,10 +5,10 @@
 #ifndef FUN10_H
 #define FUN10_H
 
-#include "utils.h"
+#include "utilst2.h"
 #include "reg_pops.h"
 #include "reg_index.h"
-#include "header.h"
+#include "headert2.h"
 
 void func10();
 

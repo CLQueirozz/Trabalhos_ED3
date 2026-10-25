@@ -5,7 +5,7 @@
 #ifndef HDR_H
 #define HDR_H
 
-#include "utils.h"
+#include "utilst2.h"
 
 typedef struct{
     char status;
@@ -27,6 +27,7 @@ int write_header_index(const HeaderIndex* header_index, FILE* fptr_index);
 int read_header_pops(HeaderPoPs* header_pops, FILE* fptr_pops);
 int read_header_index(HeaderIndex* header_index, FILE* fptr_index);
 int set_inconsistent_status_pops(HeaderPoPs* header_pops, FILE* fptr_data);
-int set_inconsistent_status_index(HeaderIndex* header_index, FILE* fptr_index);
+int update_status_index(HeaderIndex* header_index, FILE* fptr_index);
+
 
 #endif

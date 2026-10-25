@@ -34,13 +34,22 @@ void func9(){
     if (write_header_index(&header_index, fptr_index) >= ERROR)
         exit_with_error(fptr_pops, fptr_index);
 
-    // ...
+    Node* begin = create_list(fptr_pops);
+    Node* atual = begin;
+    while(atual!=NULL){
+        fwrite(&atual->idPoPs, sizeof(int), 1, fptr_index);
+        fwrite(&atual->byteOffSet, sizeof(long int), 1, fptr_index);
+        atual = atual->next;
+    }
 
+    if(update_status_index(&header_index, fptr_index)!= OK ){
+        exit_with_error(fptr_pops, fptr_index);
+    }
+
+    FreeList(begin);
     fclose(fptr_pops);
     fclose(fptr_index);
 
-    BinarioNaTela(filename_pops);
     BinarioNaTela(filename_index);
-
 }
 

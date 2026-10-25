@@ -22,7 +22,23 @@ void func10(){
     if (read_header_pops(&header_pops, fptr_pops) >= ERROR)
         exit_with_error(NULL, NULL);
     
-    // ...
+    RegPops Reg;
+    int found_record;
+
+    for (int j = 0; j < header_pops.num_pops; j++){  // Itera sobre os registros do arquivo
+        int reg_result = read_reg_pops(&Reg, fptr_pops);
+
+        if (reg_result >= ERROR)
+            exit_with_error(fptr_pops, NULL);
+        
+        if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
+
+        print_reg_pops(&Reg);
+        found_record = 1;
+    }
+
+    if (found_record == 0) 
+        printf("%s", NO_RECORDS);
 
     fclose(fptr_pops);
 }

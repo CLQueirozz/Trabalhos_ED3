@@ -5,15 +5,15 @@
 #ifndef RGP_H
 #define RGP_H
 
-#include "utils.h"
-#include "header.h"
+#include "utilst2.h"
+#include "headert2.h"
 
 typedef struct{
     char rem;
     int regSize;
     long int stack;
     int idPoPs;
-    char countryAbv[2];
+    char countryAbv[3];
     char namePoPs[50];
     char nameCountry[50];
 }RegPops;
