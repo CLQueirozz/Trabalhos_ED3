@@ -66,16 +66,28 @@ int read_reg_pops(RegPops* reg_pops, FILE* fptr_pops){
 
     int rest_of_reg_pops_len = reg_pops->regSize - (2*INT_SIZE + LONG_INT_SIZE+ 3*CHAR_SIZE);
     char buffer[102];
-        
-    fread(&(buffer), rest_of_reg_pops_len, 1, fptr_pops);
 
+    if (rest_of_reg_pops_len < 0 ||
+        rest_of_reg_pops_len >= (int)sizeof(buffer)) {
+        return return_error(ERROR, "read_reg_pops", 2);
+    }
+    
+    size_t bytes_lidos = fread(buffer, 1, rest_of_reg_pops_len, fptr_pops);
+    
+    if (bytes_lidos != (size_t)rest_of_reg_pops_len) {
+        return return_error(ERROR, "read_reg_pops", 3);
+    }
+    
+    buffer[bytes_lidos] = '\0';
+
+    char delimitador[2] = {SEP, '\0'};
     char* ptr = buffer;
     char* token;
 
-    token = strsep(&ptr, &SEP);
+    token = strsep(&ptr, delimitador);
     strcpy(reg_pops->namePoPs, token);
 
-    token = strsep(&ptr, &SEP);
+    token = strsep(&ptr, delimitador);
     strcpy(reg_pops->nameCountry, token);
 
     return OK;

@@ -5,10 +5,17 @@ Node* create_list(FILE* fptr_bin) {
     Node *begin = NULL;
     RegPops temp;
     long int byteOffSet = 25;
+    int result;
 
-    while (fread(&temp, sizeof(RegPops), 1, fptr_bin) == 1) {
+    while ((result = read_reg_pops(&temp, fptr_bin)) == OK || result == OK_EMPTY) {
 
         Node *newNode = malloc(sizeof(Node));
+
+        if (result == OK_EMPTY)
+        {
+            byteOffSet += temp.regSize;
+            continue;
+        }
 
         if (newNode == NULL) {
             printf("Erro: Memória insuficiente para criar novos nós!\n");
@@ -16,6 +23,7 @@ Node* create_list(FILE* fptr_bin) {
             FreeList(begin);
             return NULL;
         }
+        
 
         newNode->byteOffSet = byteOffSet;
         byteOffSet += temp.regSize;
