@@ -41,11 +41,10 @@ void func9(){
         fwrite(&atual->byteOffSet, sizeof(long int), 1, fptr_index);
         atual = atual->next;
     }
-
-    if(update_status_index(&header_index, fptr_index)!= OK ){
+    header_index.status = '1';
+    if (write_header_index(&header_index, fptr_index) >= ERROR)
         exit_with_error(fptr_pops, fptr_index);
-    }
-
+        
     FreeList(begin);
     fclose(fptr_pops);
     fclose(fptr_index);
