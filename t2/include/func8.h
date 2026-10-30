@@ -7,7 +7,6 @@
 
 #include "utilst2.h"
 #include "reg_pops.h"
-#include "reg_index.h"
 #include "headert2.h"
 
 void func8();

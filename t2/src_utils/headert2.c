@@ -97,38 +97,42 @@ int read_header_index(HeaderIndex* header_index, FILE* fptr_index){
 }
 
 
-// Muda o status do arquivo pops em memória e em disco para inconsistente
-int set_inconsistent_status_pops(HeaderPoPs* header_pops, FILE* fptr_data){
+// Abre os arquivos, lê o headers e, se necessário, marca-os como inconsitente
+int initialize_files(FILE** fptr_pops, char* filename_pops, HeaderPoPs* hp, FILE** fptr_index, char* filename_index, HeaderIndex* hi, char consistency){
+    *fptr_pops = fopen(filename_pops, "rb+");
+    if (*fptr_pops == NULL) 
+        return return_error(POPS_FILE_ERROR, "initialize_files", 1);
 
-    if (fptr_data == NULL)
-        return return_error(POPS_FILE_ERROR, "set_inconsistent_status", 1);
+    if (read_header_pops(hp, *fptr_pops) >= ERROR)
+        return return_error(ERROR, "initialize_files", 2);
 
-    fseek(fptr_data, 0, SEEK_SET); // Volta para o primeiro byte do binário
-
-    header_pops->status = '0';
-    fwrite(&(header_pops->status), CHAR_SIZE, 1, fptr_data);
-    
-    fseek(fptr_data, HEADER_POPS_SIZE, SEEK_SET); // Pula para o primeiro byte do primeiro registro
-    return OK;
-}
-
-
-// Muda o status do arquivo index em memória e em disco para inconsistente
-int update_status_index(HeaderIndex* header_index, FILE* fptr_index){
-
-    if (fptr_index == NULL)
-        return return_error(INDEX_FILE_ERROR, "set_inconsistent_status_index", 1);
-
-    fseek(fptr_index, 0, SEEK_SET); // Volta para o primeiro byte do binário
-
-    if(header_index->status == '0'){
-        header_index->status = '1';
+    if (consistency == '0'){
+        hp->status = consistency;
+        if (write_header_pops(hp, *fptr_pops) >= ERROR)
+            return return_error(ERROR, "initialize_files", 3);
     }
-    if(header_index->status == '1'){
-        header_index->status = '0';
+
+    if (hi != NULL){
+        *fptr_index = fopen(filename_index, "rb+");
+        if (*fptr_index == NULL) 
+            return return_error(INDEX_FILE_ERROR, "initialize_files", 4);
+
+        if (read_header_index(hi, *fptr_index) >= ERROR)
+            return return_error(ERROR, "initialize_files", 5);
+
+        if (consistency == '0'){
+            hi->status = consistency;
+            if (write_header_index(hi, *fptr_index) >= ERROR)
+                return return_error(ERROR, "initialize_files", 6);
+        }
     }
-    
-    fwrite(&(header_index->status), CHAR_SIZE, 1, fptr_index);
+
+    else{
+        *fptr_index = fopen(filename_index, "wb");
+        if (*fptr_index == NULL) 
+            return return_error(INDEX_FILE_ERROR, "initialize_files", 4);
+    }
+
     return OK;
 }
 

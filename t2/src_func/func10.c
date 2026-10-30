@@ -16,24 +16,25 @@ void func10(){
     // Abre o arquivo pops e lê o header
     FILE* fptr_pops = fopen(filename_data_bin, "rb");
     if (fptr_pops == NULL) 
-        exit_with_error(NULL, NULL);
+        exit_with_error(NULL, NULL, 1);
 
-    HeaderPoPs header_pops;
-    if (read_header_pops(&header_pops, fptr_pops) >= ERROR)
-        exit_with_error(NULL, NULL);
+    HeaderPoPs hp;
+    if (read_header_pops(&hp, fptr_pops) >= ERROR)
+        exit_with_error(fptr_pops, NULL, 2);
     
-    RegPops Reg;
+    RegPoPs rp;
     int found_record;
 
-    for (int j = 0; j < header_pops.num_pops; j++){  // Itera sobre os registros do arquivo
-        int reg_result = read_reg_pops(&Reg, fptr_pops);
+    // Itera sobre os registros do arquivo
+    for (int j = 0; j < hp.num_pops + hp.removed_count; j++){
+        int reg_result = read_reg_pops(&rp, fptr_pops);
 
         if (reg_result >= ERROR)
-            exit_with_error(fptr_pops, NULL);
+            exit_with_error(fptr_pops, NULL, 3);
         
-        if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
+        if (reg_result == OK_EMPTY) continue; // Ignora registros deletado
 
-        print_reg_pops(&Reg);
+        print_reg_pops(&rp);
         found_record = 1;
     }
 
@@ -42,3 +43,4 @@ void func10(){
 
     fclose(fptr_pops);
 }
+

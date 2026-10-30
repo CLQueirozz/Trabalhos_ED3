@@ -1,7 +1,9 @@
+#ifndef LST_H
+#define LST_H
 
 #include "utilst2.h"
-#include "headert2.h"
 #include "reg_pops.h"
+#include "headert2.h"
 
 typedef struct Node{
     int idPoPs;
@@ -10,5 +12,14 @@ typedef struct Node{
     
 } Node;
 
-Node* create_list(FILE* fptr_bin);
-void FreeList(Node *begin);
+int insert_in_list(Node** begin, int idPoPs, long int byteoffset);
+int remove_from_list(Node** begin, int idPoPs);
+long int get_offset_from_list(Node** begin, int idPoPs);
+int write_list_node(const Node* node, FILE* fptr_index);
+int read_list_node(Node* node, FILE* fptr_index);
+Node* create_list(const HeaderPoPs* hp, FILE* fptr_pops);
+void free_list(Node *begin);
+int rewrite_list(Node* begin, HeaderIndex* hi, char* filename_index, FILE* fptr_index);
+
+#endif
+

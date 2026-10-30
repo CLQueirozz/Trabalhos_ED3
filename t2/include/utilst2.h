@@ -22,8 +22,8 @@ enum SIZES {
 
 
 enum CODES {
-    OK = 10,                        // Execução funcionou
-    OK_EMPTY = 11,                  // Registro encontrado/lido, porém removido
+    OK = 0,                         // Execução funcionou
+    OK_EMPTY = -1,                  // Registro encontrado/lido, porém removido
     MATCH = 21,                     // Filtro bateu com o registro
     NOT_MATCH = 22,                 // FIltro não bateu com o registro
 
@@ -44,12 +44,14 @@ static const char NO_RECORDS[25] = "Registro inexistente.\n";
 
 static const int NULL_INT = -1;
 static const char NULL_CHAR = '$';
+static const char NULL_STR[1] = "";
+static const char NULL_COUNTRYABV[3] = "$$";
 static const char SEP = '|';
 static const char* DOUBLE_QUOTE = "\"";
 
 
 int return_error(const int error_code, const char* function_name, const int error_place);
-void exit_with_error(FILE* fptr_pops, FILE* fptr_index);
+void exit_with_error(FILE* fptr1, FILE* fptr2, int place);
 void BinarioNaTela(char *arquivo);
 
 

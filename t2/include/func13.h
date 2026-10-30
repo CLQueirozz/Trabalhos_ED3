@@ -7,10 +7,12 @@
 
 #include "utilst2.h"
 #include "reg_pops.h"
-#include "reg_index.h"
+#include "list.h"
 #include "headert2.h"
+#include "stack.h"
 
 void func13();
+void exit_13(FILE* fptr_pops, FILE* fptr_index, Node* begin, int error_place);
 
 
 #endif

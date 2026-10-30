@@ -26,8 +26,7 @@ int write_header_pops(const HeaderPoPs* header_pops, FILE* fptr_pops);
 int write_header_index(const HeaderIndex* header_index, FILE* fptr_index);
 int read_header_pops(HeaderPoPs* header_pops, FILE* fptr_pops);
 int read_header_index(HeaderIndex* header_index, FILE* fptr_index);
-int set_inconsistent_status_pops(HeaderPoPs* header_pops, FILE* fptr_data);
-int update_status_index(HeaderIndex* header_index, FILE* fptr_index);
+int initialize_files(FILE** fptr_pops, char* filename_pops, HeaderPoPs* hp, FILE** fptr_index, char* filename_index, HeaderIndex* hi, char consistency);
 
 
 #endif

@@ -21,25 +21,88 @@ void func11(){
     int n_selects = atoi(token);
 
     // Abre os arquivos e lê o headers
-    FILE* fptr_pops = fopen(filename_pops, "rb");
-    if (fptr_pops == NULL) 
-        exit_with_error(NULL, NULL);
+    FILE* fptr_pops;
+    HeaderPoPs hp;
+    FILE* fptr_index;
+    HeaderIndex hi;
 
-    HeaderPoPs header_pops;
-    if (read_header_pops(&header_pops, fptr_pops) >= ERROR)
-        exit_with_error(fptr_pops, NULL);
+    if (initialize_files(&fptr_pops, filename_pops, &hp, &fptr_index, filename_index, &hi, '1') >= ERROR)
+        exit_11(fptr_pops, fptr_index, NULL, NULL, -1, 10);
 
-    FILE* fptr_index = fopen(filename_index, "rb");
-    if (fptr_index == NULL) 
-        exit_with_error(fptr_pops, NULL);
+    // Percorre as n buscas e guarda os filtros
+    char buffer[200];
+    Filter* filters = malloc(n_selects*sizeof(Filter));
+    if (filters == NULL)
+        exit_11(fptr_pops, fptr_index, NULL, filters, n_selects, 20);
 
-    HeaderIndex header_index;
-    if (read_header_index(&header_index, fptr_index) >= ERROR)
-        exit_with_error(fptr_pops, fptr_pops);
+    for (int i = 0; i < n_selects; i++){
+        // Lê o filtro da tela e converte em um struct filter
+        if (fgets(buffer, 198, stdin) == NULL || build_filter_from_stdin(&(filters[i]), buffer) >= ERROR)
+            exit_11(fptr_pops, fptr_index, NULL, filters, n_selects, 30);
+    }
 
-    // ...
+    Node* begin = create_list(&hp, fptr_pops);
+
+    // Para cada uma das buscas, percorre o arquivo
+    RegPoPs rp;
+
+    for (int i = 0; i < n_selects; i++){    // Itera sobre cada busca
+        int found_reg = 0;
+
+        // Busca com o indice
+        if (filters[i].has_id == 1){
+            int filter_idpops = get_filter_id_pops(&filters[i]);
+            int byteoffset = get_offset_from_list(&begin, filter_idpops);
+
+            if (byteoffset == OK_EMPTY) {
+                printf("%s\n", NO_RECORDS); 
+                continue;
+            }
+
+            fseek(fptr_pops, byteoffset, SEEK_SET);
+            if (read_reg_pops(&rp, fptr_pops) >= ERROR)
+                exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 40);
+
+            if (reg_pops_matches_filter(&(filters[i]), &rp) == MATCH){
+                print_reg_pops(&rp);
+                found_reg = 1;
+            }
+        }
+            
+        // Itera sobre os registros do arquivo
+        else{
+            fseek(fptr_pops, HEADER_POPS_SIZE, SEEK_SET);
+            for (int j = 0; j < hp.num_pops + hp.removed_count; j++){
+
+                int reg_result = read_reg_pops(&rp, fptr_pops);
+
+                if (reg_result >= ERROR)
+                    exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 50);
+
+                if (reg_result == OK_EMPTY) continue;
+
+                if (reg_pops_matches_filter(&(filters[i]), &rp) == MATCH){
+                    print_reg_pops(&rp);
+                    found_reg = 1;
+                }
+            }
+        }
+
+        if (found_reg == 0) 
+            printf("%s", NO_RECORDS);
+
+        printf("\n");    
+    }
     
+    free_filters(filters, n_selects);
+    free_list(begin);
     fclose(fptr_pops);
     fclose(fptr_index);
 }
 
+// Rotina de saida antecipada da func11
+void exit_11(FILE* fptr_pops, FILE* fptr_index, Node* begin, Filter* filters, int n_selects, int error_place){
+    if (begin != NULL) free_list(begin);
+    if (filters != NULL) free_filters(filters, n_selects); 
+    exit_with_error(fptr_pops, fptr_index, error_place);
+}

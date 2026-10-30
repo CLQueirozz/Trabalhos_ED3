@@ -17,35 +17,34 @@ void func9(){
     char filename_index[30];
     strcpy(filename_index, token);
 
-    // Abre os arquivos
-    FILE* fptr_pops = fopen(filename_pops, "rb");
-    if (fptr_pops == NULL) 
-        exit_with_error(fptr_pops, NULL);
+    // Abre os arquivos, lê os headers
+    FILE* fptr_pops;
+    HeaderPoPs hp;
+    FILE* fptr_index;
+    HeaderIndex hi;
 
-    HeaderPoPs header_pops;
-    if (read_header_pops(&header_pops, fptr_pops) >= ERROR)
-        exit_with_error(fptr_pops, NULL);
+    if (initialize_files(&fptr_pops, filename_pops, &hp, &fptr_index, filename_index, NULL, '0') >= ERROR)
+        exit_with_error(fptr_pops, fptr_index, 10);
 
-    FILE* fptr_index = fopen(filename_index, "wb");
-    if (fptr_index == NULL) 
-        exit_with_error(fptr_pops, fptr_index);
+    hi.status = '0';
+    if (write_header_index(&hi, fptr_index) >= ERROR)
+        exit_with_error(fptr_pops, fptr_index, 20);
 
-    HeaderIndex header_index = create_header_index('0');
-    if (write_header_index(&header_index, fptr_index) >= ERROR)
-        exit_with_error(fptr_pops, fptr_index);
+    Node* begin = create_list(&hp, fptr_pops);
 
-    Node* begin = create_list(fptr_pops);
     Node* atual = begin;
-    while(atual!=NULL){
-        fwrite(&atual->idPoPs, sizeof(int), 1, fptr_index);
-        fwrite(&atual->byteOffSet, sizeof(long int), 1, fptr_index);
+    while(atual != NULL){
+        write_list_node(atual, fptr_index);
         atual = atual->next;
     }
-    header_index.status = '1';
-    if (write_header_index(&header_index, fptr_index) >= ERROR)
-        exit_with_error(fptr_pops, fptr_index);
+
+    hi.status = '1';
+    if (write_header_index(&hi, fptr_index) >= ERROR){
+        free_list(begin);
+        exit_with_error(fptr_pops, fptr_index, 30);
+    }
         
-    FreeList(begin);
+    free_list(begin);
     fclose(fptr_pops);
     fclose(fptr_index);
 

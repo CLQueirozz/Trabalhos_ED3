@@ -6,7 +6,6 @@
 #define RGP_H
 
 #include "utilst2.h"
-#include "headert2.h"
 
 typedef struct{
     char rem;
@@ -16,14 +15,14 @@ typedef struct{
     char countryAbv[3];
     char namePoPs[50];
     char nameCountry[50];
-}RegPops;
+}RegPoPs;
 
 
-int write_reg_pops(const RegPops* reg_pops, FILE* fptr_pops);
-int write_reg_pops_as_removed(const RegPops* reg_pops, FILE* fptr_pops);
-int read_reg_pops(RegPops* reg_pops, FILE* fptr_pops);
-int build_reg_pops_from_csv(char* buffer, RegPops* reg_pops);
-RegPops build_reg_pops_from_stdin(char* buffer);
-void print_reg_pops(const RegPops* reg_pops);
+int write_reg_pops(const RegPoPs* reg_pops, FILE* fptr_pops);
+int write_reg_pops_as_removed(const RegPoPs* reg_pops, FILE* fptr_pops);
+int read_reg_pops(RegPoPs* reg_pops, FILE* fptr_pops);
+int build_reg_pops_from_csv(char* buffer, RegPoPs* reg_pops);
+RegPoPs build_reg_pops_from_stdin(char* buffer);
+void print_reg_pops(const RegPoPs* reg_pops);
 
 #endif

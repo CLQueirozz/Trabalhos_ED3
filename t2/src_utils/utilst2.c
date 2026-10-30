@@ -12,25 +12,25 @@ int return_error(const int error_code, const char* function_name, const int erro
         switch (error_code){
 
             case MEMORY_ERROR: 
-                printf("Alocacao de memoria falhou!!!\n"); break;
+                printf("Alocacao de memoria falhou!!!"); break;
 
             case POPS_FILE_ERROR: 
-                printf("Arquivo pops invalido!!!\n"); break;
+                printf("Arquivo pops invalido!!!"); break;
 
             case INDEX_FILE_ERROR: 
-                printf("Arquivo index invalido!!!\n"); break;
+                printf("Arquivo index invalido!!!"); break;
 
             case INCONSISTENT_POPS_ERROR: 
-                printf("Arquivo pops inconsistente!!!\n"); break;
+                printf("Arquivo pops inconsistente!!!"); break;
 
             case INCONSISTENT_INDEX_ERROR: 
-                printf("Arquivo index inconsistente!!!\n"); break;
+                printf("Arquivo index inconsistente!!!"); break;
 
             case USER_ERROR:
-                printf("Usuário digitou algo errado!!!\n"); break;
+                printf("Usuário digitou algo errado!!!"); break;
 
             default: 
-                printf("Algo deu errado!!!\n"); break;
+                printf("Algo deu errado!!!"); break;
         
         }
 
@@ -41,12 +41,17 @@ int return_error(const int error_code, const char* function_name, const int erro
 }
 
 // Encerra a execução e imprime uma mensagem de erro
-void exit_with_error(FILE* fptr1, FILE* fptr2){
+void exit_with_error(FILE* fptr1, FILE* fptr2, int place){
+
+    if (DEBUG >= ERROR)
+        printf("<%d> ", place);
+        
     printf("Falha no processamento do arquivo.\n");
     if (fptr1 != NULL) fclose(fptr1);
     if (fptr2 != NULL) fclose(fptr2);
     exit(0);
 }
+
 
 /*
  * Você não precisa entender o código dessa função.

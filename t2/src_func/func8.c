@@ -20,41 +20,41 @@ void func8(){
     // Abre os arquivos csv e bin
     FILE* fptr_csv = fopen(filename_csv, "r");
     if (fptr_csv == NULL) 
-        exit_with_error(NULL, NULL);
+        exit_with_error(NULL, NULL, 10);
     
     FILE* fptr_pops = fopen(filename_bin, "wb");
     if (fptr_pops == NULL) 
-        exit_with_error(fptr_csv, NULL);
+        exit_with_error(fptr_csv, NULL, 20);
     
-    HeaderPoPs headerpops = create_header_pops('0');
-    if (write_header_pops(&headerpops, fptr_pops) >= ERROR){
-        exit_with_error(fptr_pops, fptr_csv);
+    HeaderPoPs hp = create_header_pops('0');
+    if (write_header_pops(&hp, fptr_pops) >= ERROR){
+        exit_with_error(fptr_pops, fptr_csv, 30);
     }
 
     char buffer[80];
-    RegPops regpops;
-    regpops.rem = '0';
-    regpops.stack = NULL_INT;
+    RegPoPs rp;
+    rp.rem = '0';
+    rp.stack = NULL_INT;
     fgets(buffer, 78, fptr_csv);    // Linha de cabeçalho do csv
-    while (fgets(buffer, 78, fptr_csv) != NULL){
-        // Converte a linha do csv em um registro
-        if (build_reg_pops_from_csv(buffer, &regpops) >= ERROR){
-            exit_with_error(fptr_pops, fptr_csv);
-        }
 
-        // Escreve o registro em disco
-        if (write_reg_pops(&regpops, fptr_pops) >= ERROR) {
-            exit_with_error(fptr_pops, fptr_csv);
-        }
+    while (fgets(buffer, 78, fptr_csv) != NULL){
+
+        // Converte a linha do csv em um registro
+        if (build_reg_pops_from_csv(buffer, &rp) >= ERROR)
+            exit_with_error(fptr_pops, fptr_csv, 40);
         
-        headerpops.next+=regpops.regSize;
-        headerpops.num_pops++;  // Atualiza o proximo RRN disponivel
+        // Escreve o registro em disco
+        if (write_reg_pops(&rp, fptr_pops) >= ERROR) 
+            exit_with_error(fptr_pops, fptr_csv, 50);
+        
+        // Atualiza constantes do header
+        hp.next+=rp.regSize;
+        hp.num_pops++;
     }
 
-    headerpops.status = '1';
-    write_header_pops(&headerpops, fptr_pops);    // Atualiza o cabecalho
-
-
+    // Atualiza o cabecalho do arquivo pops
+    hp.status = '1';
+    write_header_pops(&hp, fptr_pops);
 
     fclose(fptr_csv);
     fclose(fptr_pops);
