@@ -31,6 +31,7 @@ int insert_in_list(Node** begin, int idPoPs, long int byteoffset){
 
 }
 
+
 // Remove um par (idPoPs, byteoffset) da lista de indices a partir do idPoPs
 int remove_from_list(Node** begin, int idPoPs){
 
@@ -65,6 +66,7 @@ int remove_from_list(Node** begin, int idPoPs){
     return OK;
 }
 
+
 // Retorna o byteoffset de um registro pops a partir de seu idPoPs
 long int get_offset_from_list(Node** begin, int idPoPs){
     if ((*begin) == NULL)
@@ -83,6 +85,7 @@ long int get_offset_from_list(Node** begin, int idPoPs){
 
     return previous->next->byteOffSet;
 }
+
 
 // Escreve regsitro do arquivo index em disco
 int write_list_node(const Node* node, FILE* fptr_index){
@@ -109,6 +112,7 @@ int read_list_node(Node* node, FILE* fptr_index){
     return OK;
 }
 
+
 // Cria a lista encadeada de indices
 Node* create_list(const HeaderPoPs* hp, FILE* fptr_pops){
     Node *begin = NULL;
@@ -130,13 +134,15 @@ Node* create_list(const HeaderPoPs* hp, FILE* fptr_pops){
     return begin;
 }
 
+
 // Reescreve a lista atualizada da memória no disco
 int rewrite_list(Node* begin, HeaderIndex* hi, char* filename_index, FILE* fptr_index){
+
+    freopen(filename_index, "wb", fptr_index);
 
     if (fptr_index == NULL)
         return return_error(INDEX_FILE_ERROR, "rewrite_list", 1);
 
-    freopen(filename_index, "wb", fptr_index);
     hi->status = '1';
     write_header_index(hi, fptr_index);
 

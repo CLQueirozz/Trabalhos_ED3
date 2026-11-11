@@ -22,14 +22,10 @@ void func8(){
     if (fptr_csv == NULL) 
         exit_with_error(NULL, NULL, 10);
     
-    FILE* fptr_pops = fopen(filename_bin, "wb");
-    if (fptr_pops == NULL) 
-        exit_with_error(fptr_csv, NULL, 20);
-    
-    HeaderPoPs hp = create_header_pops('0');
-    if (write_header_pops(&hp, fptr_pops) >= ERROR){
-        exit_with_error(fptr_pops, fptr_csv, 30);
-    }
+    FILE* fptr_pops;
+    HeaderPoPs hp = create_header_pops();
+    if (initialize_pops_file(&fptr_pops, filename_bin, &hp, "wb") >= ERROR)
+        exit_with_error(fptr_pops, fptr_csv, 20);
 
     char buffer[80];
     RegPoPs rp;
@@ -41,11 +37,11 @@ void func8(){
 
         // Converte a linha do csv em um registro
         if (build_reg_pops_from_csv(buffer, &rp) >= ERROR)
-            exit_with_error(fptr_pops, fptr_csv, 40);
+            exit_with_error(fptr_pops, fptr_csv, 30);
         
         // Escreve o registro em disco
         if (write_reg_pops(&rp, fptr_pops) >= ERROR) 
-            exit_with_error(fptr_pops, fptr_csv, 50);
+            exit_with_error(fptr_pops, fptr_csv, 40);
         
         // Atualiza constantes do header
         hp.next+=rp.regSize;

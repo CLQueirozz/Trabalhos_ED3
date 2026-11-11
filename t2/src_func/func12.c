@@ -25,9 +25,12 @@ void func12(){
     HeaderPoPs hp;
     FILE* fptr_index;
     HeaderIndex hi;
-    
-    if (initialize_files(&fptr_pops, filename_pops, &hp, &fptr_index, filename_index, &hi, '0') >= ERROR)
+
+    if (initialize_pops_file(&fptr_pops, filename_pops, &hp, "rb+") >= ERROR)
         exit_12(fptr_pops, fptr_index, NULL, NULL, -1, 10);
+
+    if (initialize_index_file(&fptr_index, filename_index, &hi, "rb") >= ERROR)
+        exit_12(fptr_pops, fptr_index, NULL, NULL, -1, 20);
 
     // Percorre os n deletes e guarda os filtros
     char buffer[200];

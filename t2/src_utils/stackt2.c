@@ -126,3 +126,44 @@ long int insert_in_pops(RegPoPs* regpops, HeaderPoPs* headerpops, FILE* fptr_pop
 
     return -1*cursor;
 }
+
+
+// Atualiza um registro em disco e na lista de indices
+int update_regpops(RegPoPs* old_rp, HeaderPoPs* hp, FILE* fptr_pops, Filter* update, Node* begin, long int offset){
+    if (fptr_pops == NULL)
+        return return_error(POPS_FILE_ERROR, "update_regpops", 1);
+
+    RegPoPs new_rp = *old_rp;
+    build_reg_pops_from_update(update, &new_rp);
+
+    // Registro atualizado é grande demais para o espaço velho
+    if (new_rp.regSize > old_rp->regSize){
+        if (remove_from_pops(old_rp, offset, hp, fptr_pops) >= ERROR)
+            return return_error(ERROR, "update_regpops", 2);
+
+        offset = insert_in_pops(&new_rp, hp, fptr_pops);
+
+        if (offset >= ERROR)
+            return return_error(ERROR, "update_regpops", 3);
+    }
+
+    // Registro atualizado cabe no espaço velho
+    else{
+        new_rp.regSize = old_rp->regSize;
+
+        fseek(fptr_pops, offset, SEEK_SET);
+        if (write_reg_pops_as_removed(old_rp, fptr_pops) >= ERROR)
+            return return_error(ERROR, "update_regpops", 4);
+
+        fseek(fptr_pops, offset, SEEK_SET);
+        if (write_reg_pops(&new_rp, fptr_pops) >= ERROR)
+            return return_error(ERROR, "update_regpops", 5);
+    }
+
+    if (offset < 0) offset*=-1; 
+
+    remove_from_list(&begin, old_rp->idPoPs);
+    insert_in_list(&begin, new_rp.idPoPs, offset);
+
+    return OK;
+}

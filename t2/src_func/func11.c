@@ -26,19 +26,22 @@ void func11(){
     FILE* fptr_index;
     HeaderIndex hi;
 
-    if (initialize_files(&fptr_pops, filename_pops, &hp, &fptr_index, filename_index, &hi, '1') >= ERROR)
-        exit_11(fptr_pops, fptr_index, NULL, NULL, -1, 10);
+    if (initialize_pops_file(&fptr_pops, filename_pops, &hp, "rb+") >= ERROR)
+        exit_11(fptr_pops, NULL, NULL, NULL, -1, 10);
+
+    if (initialize_index_file(&fptr_index, filename_index, &hi, "rb") >= ERROR)
+        exit_11(fptr_pops, fptr_index, NULL, NULL, -1, 20);
 
     // Percorre as n buscas e guarda os filtros
     char buffer[200];
     Filter* filters = malloc(n_selects*sizeof(Filter));
     if (filters == NULL)
-        exit_11(fptr_pops, fptr_index, NULL, filters, n_selects, 20);
+        exit_11(fptr_pops, fptr_index, NULL, filters, n_selects, 30);
 
     for (int i = 0; i < n_selects; i++){
         // Lê o filtro da tela e converte em um struct filter
         if (fgets(buffer, 198, stdin) == NULL || build_filter_from_stdin(&(filters[i]), buffer) >= ERROR)
-            exit_11(fptr_pops, fptr_index, NULL, filters, n_selects, 30);
+            exit_11(fptr_pops, fptr_index, NULL, filters, n_selects, 40);
     }
 
     Node* begin = create_list(&hp, fptr_pops);
@@ -61,7 +64,7 @@ void func11(){
 
             fseek(fptr_pops, byteoffset, SEEK_SET);
             if (read_reg_pops(&rp, fptr_pops) >= ERROR)
-                exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 40);
+                exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 50);
 
             if (reg_pops_matches_filter(&(filters[i]), &rp) == MATCH){
                 print_reg_pops(&rp);
@@ -77,7 +80,7 @@ void func11(){
                 int reg_result = read_reg_pops(&rp, fptr_pops);
 
                 if (reg_result >= ERROR)
-                    exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 50);
+                    exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 60);
 
                 if (reg_result == OK_EMPTY) continue;
 

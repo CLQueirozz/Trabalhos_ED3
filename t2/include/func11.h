@@ -9,7 +9,7 @@
 #include "reg_pops.h"
 #include "list.h"
 #include "headert2.h"
-#include "filter.h"
+#include "filtert2.h"
 
 void func11();
 void exit_11(FILE* fptr_pops, FILE* fptr_index, Node* begin, Filter* filters, int n_selects, int error_place);

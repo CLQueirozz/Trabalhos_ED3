@@ -214,19 +214,19 @@ RegPoPs build_reg_pops_from_stdin(char* buffer){
 
 
 // Printa o registro pops para tela
-void print_reg_pops(const RegPoPs* rp){
+void print_reg_pops(const RegPoPs* reg_pops){
 
-    if (rp->idPoPs == NULL_INT) printf("%s ", NULO_str);
-    else printf("%d ", rp->idPoPs);
+    if (reg_pops->idPoPs == NULL_INT) printf("%s ", NULO_str);
+    else printf("%d ", reg_pops->idPoPs);
 
-    if (rp->namePoPs[0] == '\0') printf("%s ", NULO_str);
-    else printf("%s ", rp->namePoPs);
+    if (reg_pops->namePoPs[0] == '\0') printf("%s ", NULO_str);
+    else printf("%s ", reg_pops->namePoPs);
 
-    if (rp->nameCountry[0] == '\0') printf("%s ", NULO_str);
-    else printf("%s ", rp->nameCountry);
+    if (reg_pops->nameCountry[0] == '\0') printf("%s ", NULO_str);
+    else printf("%s ", reg_pops->nameCountry);
 
-    if (rp->countryAbv[0] == NULL_CHAR) printf("%s\n", NULO_str);
-    else printf("%s\n", rp->countryAbv);
+    if (reg_pops->countryAbv[0] == NULL_CHAR) printf("%s\n", NULO_str);
+    else printf("%s\n", reg_pops->countryAbv);
 
 }
 

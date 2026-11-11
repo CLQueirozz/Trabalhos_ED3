@@ -5,11 +5,11 @@
 #include "headert2.h"
 
 // HeaderPoPs default
-HeaderPoPs create_header_pops(const char status){
+HeaderPoPs create_header_pops(){
 
     HeaderPoPs header_pops;
-    header_pops.status = status;
-    header_pops.next = 25;
+    header_pops.status = '0';
+    header_pops.next = HEADER_POPS_SIZE;
     header_pops.stack = -1;
     header_pops.num_pops = 0;
     header_pops.removed_count = 0;
@@ -97,43 +97,45 @@ int read_header_index(HeaderIndex* header_index, FILE* fptr_index){
 }
 
 
-// Abre os arquivos, lê o headers e, se necessário, marca-os como inconsitente
-int initialize_files(FILE** fptr_pops, char* filename_pops, HeaderPoPs* hp, FILE** fptr_index, char* filename_index, HeaderIndex* hi, char consistency){
-    *fptr_pops = fopen(filename_pops, "rb+");
+// Abre o arquivo pops, e se necessário lê o header e marca-o como inconsistente
+int initialize_pops_file(FILE** fptr_pops, char* filename_pops, HeaderPoPs* hp, char* mode){
+    
+    *fptr_pops = fopen(filename_pops, mode);
     if (*fptr_pops == NULL) 
-        return return_error(POPS_FILE_ERROR, "initialize_files", 1);
+        return return_error(POPS_FILE_ERROR, "initialize_pops_file", 1);
 
-    if (read_header_pops(hp, *fptr_pops) >= ERROR)
-        return return_error(ERROR, "initialize_files", 2);
+    if ((mode[0] == 'r') && (read_header_pops(hp, *fptr_pops) >= ERROR))
+        return return_error(ERROR, "initialize_pops_file", 2);
 
-    if (consistency == '0'){
-        hp->status = consistency;
+    // Se vamos modificar o arquivo (modo rb+ ou wb), marca como inconsistente
+    if ((mode[0] == 'w') || (mode[2] == '+')){
+        hp->status = '0';
         if (write_header_pops(hp, *fptr_pops) >= ERROR)
-            return return_error(ERROR, "initialize_files", 3);
-    }
-
-    if (hi != NULL){
-        *fptr_index = fopen(filename_index, "rb+");
-        if (*fptr_index == NULL) 
-            return return_error(INDEX_FILE_ERROR, "initialize_files", 4);
-
-        if (read_header_index(hi, *fptr_index) >= ERROR)
-            return return_error(ERROR, "initialize_files", 5);
-
-        if (consistency == '0'){
-            hi->status = consistency;
-            if (write_header_index(hi, *fptr_index) >= ERROR)
-                return return_error(ERROR, "initialize_files", 6);
-        }
-    }
-
-    else{
-        *fptr_index = fopen(filename_index, "wb");
-        if (*fptr_index == NULL) 
-            return return_error(INDEX_FILE_ERROR, "initialize_files", 4);
+            return return_error(ERROR, "initialize_pops_file", 3);
     }
 
     return OK;
 }
+
+
+// Abre o arquivo de index, se necessário lê o header, e marca-o como inconsitente
+int initialize_index_file(FILE** fptr_index, char* filename_index, HeaderIndex* hi, char* mode){
+    
+    *fptr_index = fopen(filename_index, mode);
+    if (*fptr_index == NULL) 
+        return return_error(INDEX_FILE_ERROR, "initialize_index_file", 1);
+
+    if ((mode[0] == 'r') && (read_header_index(hi, *fptr_index) >= ERROR))
+        return return_error(ERROR, "initialize_index_file", 2);
+    
+    // Sempre marcamos como inconsistente, pois no fim das funcs que usam o arq de indices, sempre vai haver escrita dos indices
+    hi->status = '0';
+    if (write_header_index(hi, *fptr_index) >= ERROR)
+        return return_error(ERROR, "initialize_index_file", 3);
+
+    return OK;
+}
+
+
 
 

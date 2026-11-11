@@ -14,13 +14,10 @@ void func10(){
     strcpy(filename_data_bin, token);
 
     // Abre o arquivo pops e lê o header
-    FILE* fptr_pops = fopen(filename_data_bin, "rb");
-    if (fptr_pops == NULL) 
-        exit_with_error(NULL, NULL, 1);
-
+    FILE* fptr_pops;
     HeaderPoPs hp;
-    if (read_header_pops(&hp, fptr_pops) >= ERROR)
-        exit_with_error(fptr_pops, NULL, 2);
+    if (initialize_pops_file(&fptr_pops, filename_data_bin, &hp, "rb") >= ERROR)
+        exit_with_error(fptr_pops, NULL, 10);
     
     RegPoPs rp;
     int found_record;
@@ -30,7 +27,7 @@ void func10(){
         int reg_result = read_reg_pops(&rp, fptr_pops);
 
         if (reg_result >= ERROR)
-            exit_with_error(fptr_pops, NULL, 3);
+            exit_with_error(fptr_pops, NULL, 20);
         
         if (reg_result == OK_EMPTY) continue; // Ignora registros deletado
 

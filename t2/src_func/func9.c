@@ -23,11 +23,10 @@ void func9(){
     FILE* fptr_index;
     HeaderIndex hi;
 
-    if (initialize_files(&fptr_pops, filename_pops, &hp, &fptr_index, filename_index, NULL, '0') >= ERROR)
+    if (initialize_pops_file(&fptr_pops, filename_pops, &hp, "rb") >= ERROR)
         exit_with_error(fptr_pops, fptr_index, 10);
 
-    hi.status = '0';
-    if (write_header_index(&hi, fptr_index) >= ERROR)
+    if (initialize_index_file(&fptr_index, filename_index, &hi, "wb") >= ERROR)
         exit_with_error(fptr_pops, fptr_index, 20);
 
     Node* begin = create_list(&hp, fptr_pops);
