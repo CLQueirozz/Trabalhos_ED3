@@ -20,7 +20,7 @@ void func10(){
         exit_with_error(fptr_pops, NULL, 10);
     
     RegPoPs rp;
-    int found_record;
+    int found_record = 0;
 
     // Itera sobre os registros do arquivo
     for (int j = 0; j < hp.num_pops + hp.removed_count; j++){
