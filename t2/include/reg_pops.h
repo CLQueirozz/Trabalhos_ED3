@@ -22,7 +22,7 @@ int write_reg_pops(const RegPoPs* reg_pops, FILE* fptr_pops);
 int write_reg_pops_as_removed(const RegPoPs* reg_pops, FILE* fptr_pops);
 int read_reg_pops(RegPoPs* reg_pops, FILE* fptr_pops);
 int build_reg_pops_from_csv(char* buffer, RegPoPs* reg_pops);
-RegPoPs build_reg_pops_from_stdin(char* buffer);
+int build_reg_pops_from_stdin(RegPoPs* rp);
 void print_reg_pops(const RegPoPs* reg_pops);
 
 #endif

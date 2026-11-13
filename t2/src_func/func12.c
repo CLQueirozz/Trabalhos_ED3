@@ -5,7 +5,7 @@
 #include "func12.h"
 
 
-// DELETE FROM table WHERE ...
+// DELETE FROM PoPs WHERE {...}
 void func12(){
 
     // Separa o comando em arquivoEntrada.bin, arquivoIndicePrimario.bin e n
@@ -21,30 +21,32 @@ void func12(){
     int n_deletes = atoi(token);
 
     // Abre os arquivos, lê o headers, troca-os para inconsistente
-    FILE* fptr_pops;
+    FILE* fptr_pops = NULL;
     HeaderPoPs hp;
-    FILE* fptr_index;
+    FILE* fptr_index = NULL;
     HeaderIndex hi;
 
     if (initialize_pops_file(&fptr_pops, filename_pops, &hp, "rb+") >= ERROR)
         exit_12(fptr_pops, fptr_index, NULL, NULL, -1, 10);
 
-    if (initialize_index_file(&fptr_index, filename_index, &hi, "rb") >= ERROR)
+    if (initialize_index_file(&fptr_index, filename_index, &hi, "rb+") >= ERROR)
         exit_12(fptr_pops, fptr_index, NULL, NULL, -1, 20);
 
     // Percorre os n deletes e guarda os filtros
-    char buffer[200];
     Filter* filters = malloc(n_deletes*sizeof(Filter));
     if (filters == NULL)
-        exit_12(fptr_pops, fptr_index, NULL, NULL, -1, 20);
+        exit_12(fptr_pops, fptr_index, NULL, NULL, -1, 30);
 
     for (int i = 0; i < n_deletes; i++){
         // Lê o filtro da tela e converte em um struct filter
-        if (fgets(buffer, 198, stdin) == NULL || build_filter_from_stdin(&(filters[i]), buffer) >= ERROR)
-            exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 30);
+        if (build_filter_from_stdin(&(filters[i])) >= ERROR)
+            exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 40);
     }
 
-    Node* begin = create_list(&hp, fptr_pops);
+    // Constrói a lista encadeada de indices a partir do arquivo PoPs
+    Node* begin = NULL;
+    if (create_list(&begin, &hp, fptr_pops) >= ERROR)
+        exit_12(fptr_pops, fptr_index, begin, filters, n_deletes, 50);
 
     // Para cada uma das buscas, percorre o arquivo ou usa os indices
     RegPoPs rp;
@@ -58,17 +60,19 @@ void func12(){
         if (filters[i].has_id == 1){
             int filter_idpops = get_filter_id_pops(&filters[i]);
             offset = get_offset_from_list(&begin, filter_idpops);
-            if (offset == OK_EMPTY) // Ignora registros deletados
+
+            // Ignora registros deletados
+            if (offset == OK_EMPTY) 
                 continue;
 
             fseek(fptr_pops, offset, SEEK_SET);
             if (read_reg_pops(&rp, fptr_pops) >= ERROR)
-                exit_12(fptr_pops, fptr_index, begin, filters, n_deletes, 40);
+                exit_12(fptr_pops, fptr_index, begin, filters, n_deletes, 60);
             
             // Se o registro corresponder ao filtro, remove do arquivo de dados e da lista de indices
             if (reg_pops_matches_filter(&(filters[i]), &rp) == MATCH){
                 if (remove_from_pops(&rp, offset, &hp, fptr_pops) >= ERROR)
-                    exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 50);
+                    exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 70);
 
                 remove_from_list(&begin, rp.idPoPs);
             }
@@ -76,25 +80,26 @@ void func12(){
             
         // Itera sobre os registros do arquivo
         else{
-            long int cursor = HEADER_POPS_SIZE;
+            cursor = HEADER_POPS_SIZE;
+            fseek(fptr_pops, cursor, SEEK_SET);
 
             for (int j = 0; j < hp.num_pops + hp.removed_count; j++){
-                fseek(fptr_pops, cursor, SEEK_SET);
 
                 int reg_result = read_reg_pops(&rp, fptr_pops);
                 if (reg_result >= ERROR)
-                    exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 60);
+                    exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 80);
 
-                offset = cursor;
-                cursor+=rp.regSize;
+                offset = cursor;    // Byteoffset para o registro que acabamos de ler
+                cursor+=rp.regSize; // Byteoffset para o próximo registro do arquivo
 
-                if (reg_result == OK_EMPTY) // Ignora registros deletados
+                // Ignora registros deletados
+                if (reg_result == OK_EMPTY)
                     continue; 
                 
                 // Se o registro corresponder ao filtro, remove do arquivo de dados e da lista de indices
                 if (reg_pops_matches_filter(&(filters[i]), &rp) == MATCH){
                     if (remove_from_pops(&rp, offset, &hp, fptr_pops) >= ERROR)
-                        exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 70);
+                        exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 90);
 
                     remove_from_list(&begin, rp.idPoPs);
                 }
@@ -103,13 +108,13 @@ void func12(){
     }
     
     // Reescreve o arquivo de indices atualizado
-    if (rewrite_list(begin, &hi, filename_index, fptr_index) >= ERROR)
-        exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 80);
+    if (save_list(begin, &hi, filename_index, fptr_index) >= ERROR)
+        exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 100);
 
     // Atualiza o cabeçalho do arquivo pops
     hp.status = '1';
     if (write_header_pops(&hp, fptr_pops) >= ERROR)
-        exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 90);
+        exit_12(fptr_pops, fptr_index, NULL, filters, n_deletes, 110);
 
     free_filters(filters, n_deletes);
     free_list(begin);

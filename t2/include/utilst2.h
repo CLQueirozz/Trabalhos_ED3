@@ -50,9 +50,10 @@ static const char SEP = '|';
 static const char* DOUBLE_QUOTE = "\"";
 
 
-int return_error(const int error_code, const char* function_name, const int error_place);
+int return_with_error(const int error_code, const char* function_name, const int error_place);
 void exit_with_error(FILE* fptr1, FILE* fptr2, int place);
 void BinarioNaTela(char *arquivo);
+void scan_quote_string(char* buffer, char* value);
 
 
 #endif

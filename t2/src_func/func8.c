@@ -3,7 +3,9 @@
 // Thais Rodrigues Lindquist - 16813796
 
 #include "func8.h"
-// CREATE TABLE
+
+
+// CREATE TABLE PoPs
 void func8(){
 
     // Separa o comando em arquivoEntrada.csv arquivoSaida.bin
@@ -22,7 +24,7 @@ void func8(){
     if (fptr_csv == NULL) 
         exit_with_error(NULL, NULL, 10);
     
-    FILE* fptr_pops;
+    FILE* fptr_pops = NULL;
     HeaderPoPs hp = create_header_pops();
     if (initialize_pops_file(&fptr_pops, filename_bin, &hp, "wb") >= ERROR)
         exit_with_error(fptr_pops, fptr_csv, 20);

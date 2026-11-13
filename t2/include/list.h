@@ -9,17 +9,16 @@ typedef struct Node{
     int idPoPs;
     long int byteOffSet;
     struct Node* next;
-    
-} Node;
+}Node;
 
 int insert_in_list(Node** begin, int idPoPs, long int byteoffset);
 int remove_from_list(Node** begin, int idPoPs);
 long int get_offset_from_list(Node** begin, int idPoPs);
 int write_list_node(const Node* node, FILE* fptr_index);
 int read_list_node(Node* node, FILE* fptr_index);
-Node* create_list(const HeaderPoPs* hp, FILE* fptr_pops);
+int create_list(Node** begin, const HeaderPoPs* hp, FILE* fptr_pops);
 void free_list(Node *begin);
-int rewrite_list(Node* begin, HeaderIndex* hi, char* filename_index, FILE* fptr_index);
+int save_list(Node* begin, HeaderIndex* hi, char* filename_index, FILE* fptr_index);
 
 #endif
 

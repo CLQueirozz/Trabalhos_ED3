@@ -5,7 +5,7 @@
 #include "func14.h"
 
 
-// UPDATE table SET (...) WHERE (...)
+// UPDATE table SET {...} WHERE {...}
 void func14(){
 
     // Separa o comando em arquivoEntrada.bin, arquivoIndicePrimario.bin e n
@@ -21,16 +21,16 @@ void func14(){
     int n_updates = atoi(token);
 
     // Abre os arquivos, lê o headers, marca-os como inconsistente
-    FILE* fptr_pops;
+    FILE* fptr_pops = NULL;
     HeaderPoPs hp;
-    FILE* fptr_index;
+    FILE* fptr_index = NULL;
     HeaderIndex hi;
 
     if (initialize_pops_file(&fptr_pops, filename_pops, &hp, "rb+") >= ERROR)
-        exit_14(fptr_pops, NULL, NULL, NULL, NULL, -1, 10);
-
-    if (initialize_index_file(&fptr_index, filename_index, &hi, "rb") >= ERROR)
         exit_14(fptr_pops, fptr_index, NULL, NULL, NULL, -1, 10);
+
+    if (initialize_index_file(&fptr_index, filename_index, &hi, "rb+") >= ERROR)
+        exit_14(fptr_pops, fptr_index, NULL, NULL, NULL, -1, 20);
         
     // Percorre as n buscas e guarda quais registros devem ser modificados (filters)
     // e o que deve ser modificado neles (updates)
@@ -39,22 +39,22 @@ void func14(){
     Filter* updates = malloc(n_updates*sizeof(Filter));
 
     if (filters == NULL || updates == NULL)
-        exit_14(fptr_pops, fptr_index, NULL, filters, updates, n_updates, 20);
+        exit_14(fptr_pops, fptr_index, NULL, filters, updates, n_updates, 30);
 
     for (int i = 0; i < n_updates; i++){
-        if((fgets(buffer, 198, stdin) == NULL) || (build_filter_from_stdin(&(filters[i]), buffer) >= ERROR))
-            exit_14(fptr_pops, fptr_index, NULL, filters, updates, n_updates, 30);
-
-        if((fgets(buffer, 198, stdin) == NULL) || (build_filter_from_stdin(&(updates[i]), buffer) >= ERROR))
+        if(build_filter_from_stdin(&(filters[i])) >= ERROR || build_filter_from_stdin(&(updates[i])) >= ERROR)
             exit_14(fptr_pops, fptr_index, NULL, filters, updates, n_updates, 40);
     }
+
+    // Constrói a lista encadeada de indices a partir do arquivo PoPs
+    Node* begin = NULL;
+    if (create_list(&begin, &hp, fptr_pops) >= ERROR)
+        exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 50);
 
     // Itera sobre cada update
     RegPoPs old_rp;
     long int offset;
     long int cursor;
-
-    Node* begin = create_list(&hp, fptr_pops);
   
     for (int i = 0; i < n_updates; i++){
 
@@ -62,14 +62,19 @@ void func14(){
         if (filters[i].has_id == 1){
             int filter_idpops = get_filter_id_pops(&filters[i]);
             offset = get_offset_from_list(&begin, filter_idpops);
-            if (offset == OK_EMPTY) continue; // Ignora registros deletados
+
+            // Ignora registros deletados
+            if (offset == OK_EMPTY)
+                continue;
 
             fseek(fptr_pops, offset, SEEK_SET);
             if (read_reg_pops(&old_rp, fptr_pops) >= ERROR)
-                exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 50);
-            
-            if ((reg_pops_matches_filter(&(filters[i]), &old_rp) == MATCH) && (update_regpops(&old_rp, &hp, fptr_pops, &(updates[i]), begin, offset) >= ERROR))
                 exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 60);
+            
+            if (reg_pops_matches_filter(&(filters[i]), &old_rp) == MATCH){
+                if (update_regpops(&old_rp, &hp, fptr_pops, &(updates[i]), begin, offset) >= ERROR)
+                    exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 70);
+            }
         }
 
         // Itera sobre os registros do arquivo
@@ -83,30 +88,33 @@ void func14(){
                 int reg_result = read_reg_pops(&old_rp, fptr_pops);
 
                 if (reg_result >= ERROR)
-                    exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 70);
-
-                offset = cursor;
-                cursor += old_rp.regSize;
-
-                if (reg_result == OK_EMPTY) continue; // Ignora registros deletados
-
-                if ((reg_pops_matches_filter(&(filters[i]), &old_rp) == MATCH) && (update_regpops(&old_rp, &hp, fptr_pops, &(updates[i]), begin, offset) >= ERROR))
                     exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 80);
+
+                offset = cursor;            // Byteoffset para o registro que acabamos de ler
+                cursor += old_rp.regSize;   // Byteoffset para o próximo registro do arquivo
+
+                // Ignora registros deletados
+                if (reg_result == OK_EMPTY) 
+                    continue;
+
+                if (reg_pops_matches_filter(&(filters[i]), &old_rp) == MATCH){
+                    if (update_regpops(&old_rp, &hp, fptr_pops, &(updates[i]), begin, offset) >= ERROR)
+                        exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 90);
+                }
 
             }
         }
     }
 
     // Reescreve o arquivo de indices atualizado
-    if (rewrite_list(begin, &hi, filename_index, fptr_index) >= ERROR)
-        exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 90);
+    if (save_list(begin, &hi, filename_index, fptr_index) >= ERROR)
+        exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 100);
 
     // Atualiza o cabeçalho do arquivo pops
     hp.status = '1';
     if (write_header_pops(&hp, fptr_pops) >= ERROR)
-        exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 100);
+        exit_14(fptr_pops, fptr_index, begin, filters, updates, n_updates, 110);
     
-
     free_list(begin);
     free_filters(filters, n_updates); 
     free_filters(updates, n_updates);

@@ -36,7 +36,7 @@ static const char NAMECOUNTRY_str[10] = "nomePais";
 
 
 void field_value_to_condition(Condition* condition, const char* field, char* value);
-int build_filter_from_stdin(Filter* filter, char* command);
+int build_filter_from_stdin(Filter* filter);
 int reg_pops_matches_filter(const Filter* filter, const RegPoPs* rp);
 void free_filters(Filter* filters, const int n_filters);
 void build_reg_pops_from_update(const Filter* update, RegPoPs* rp);

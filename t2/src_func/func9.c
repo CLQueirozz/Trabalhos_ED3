@@ -5,7 +5,7 @@
 #include "func9.h"
 
 
-// CREATE INDEX
+// CREATE INDEX idxPopS ON PoPs (idPoPs ASC)
 void func9(){
 
     // Separa o comando em arquivoEntrada.bin e arquivoIndicePrimario.bin
@@ -17,10 +17,10 @@ void func9(){
     char filename_index[30];
     strcpy(filename_index, token);
 
-    // Abre os arquivos, lê os headers
-    FILE* fptr_pops;
+    // Abre os arquivos, lê os headers, troca a consistência do arquivo de index
+    FILE* fptr_pops = NULL;
     HeaderPoPs hp;
-    FILE* fptr_index;
+    FILE* fptr_index = NULL;
     HeaderIndex hi;
 
     if (initialize_pops_file(&fptr_pops, filename_pops, &hp, "rb") >= ERROR)
@@ -29,18 +29,17 @@ void func9(){
     if (initialize_index_file(&fptr_index, filename_index, &hi, "wb") >= ERROR)
         exit_with_error(fptr_pops, fptr_index, 20);
 
-    Node* begin = create_list(&hp, fptr_pops);
-
-    Node* atual = begin;
-    while(atual != NULL){
-        write_list_node(atual, fptr_index);
-        atual = atual->next;
-    }
-
-    hi.status = '1';
-    if (write_header_index(&hi, fptr_index) >= ERROR){
+    // Constrói a lista encadeada de indices a partir do arquivo PoPs
+    Node* begin = NULL;
+    if (create_list(&begin, &hp, fptr_pops) >= ERROR){
         free_list(begin);
         exit_with_error(fptr_pops, fptr_index, 30);
+    }
+
+    // Salva a lista encadeada de indices no arquivo de indices
+    if (save_list(begin, &hi, filename_index, fptr_index) >= ERROR){
+        free_list(begin);
+        exit_with_error(fptr_pops, fptr_index, 40);
     }
         
     free_list(begin);

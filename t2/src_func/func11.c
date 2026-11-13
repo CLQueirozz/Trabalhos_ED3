@@ -5,7 +5,7 @@
 #include "func11.h"
 
 
-// SELECT * FROM table WHERE ...
+// SELECT * FROM PoPs WHERE {...}
 void func11(){
 
     // Separa o comando em arquivoEntrada.bin, arquivoIndicePrimario.bin e n
@@ -20,35 +20,36 @@ void func11(){
     token = strtok(NULL, " \n\r");      // Quantos selects são
     int n_selects = atoi(token);
 
-    // Abre os arquivos e lê o headers
-    FILE* fptr_pops;
+    // Abre os arquivos, lê o headers
+    FILE* fptr_pops = NULL;
     HeaderPoPs hp;
-    FILE* fptr_index;
+    FILE* fptr_index = NULL;
     HeaderIndex hi;
 
-    if (initialize_pops_file(&fptr_pops, filename_pops, &hp, "rb+") >= ERROR)
-        exit_11(fptr_pops, NULL, NULL, NULL, -1, 10);
+    if (initialize_pops_file(&fptr_pops, filename_pops, &hp, "rb") >= ERROR)
+        exit_11(fptr_pops, fptr_index, NULL, NULL, -1, 10);
 
     if (initialize_index_file(&fptr_index, filename_index, &hi, "rb") >= ERROR)
         exit_11(fptr_pops, fptr_index, NULL, NULL, -1, 20);
 
     // Percorre as n buscas e guarda os filtros
-    char buffer[200];
     Filter* filters = malloc(n_selects*sizeof(Filter));
     if (filters == NULL)
         exit_11(fptr_pops, fptr_index, NULL, filters, n_selects, 30);
 
     for (int i = 0; i < n_selects; i++){
         // Lê o filtro da tela e converte em um struct filter
-        if (fgets(buffer, 198, stdin) == NULL || build_filter_from_stdin(&(filters[i]), buffer) >= ERROR)
+        if (build_filter_from_stdin(&(filters[i])) >= ERROR)
             exit_11(fptr_pops, fptr_index, NULL, filters, n_selects, 40);
     }
 
-    Node* begin = create_list(&hp, fptr_pops);
+    // Constrói a lista encadeada de indices a partir do arquivo PoPs
+    Node* begin = NULL;
+    if (create_list(&begin, &hp, fptr_pops) >= ERROR)
+        exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 50);
 
     // Para cada uma das buscas, percorre o arquivo
     RegPoPs rp;
-
     for (int i = 0; i < n_selects; i++){    // Itera sobre cada busca
         int found_reg = 0;
 
@@ -57,6 +58,7 @@ void func11(){
             int filter_idpops = get_filter_id_pops(&filters[i]);
             int byteoffset = get_offset_from_list(&begin, filter_idpops);
 
+            // Pula registros deletados
             if (byteoffset == OK_EMPTY) {
                 printf("%s\n", NO_RECORDS); 
                 continue;
@@ -64,7 +66,7 @@ void func11(){
 
             fseek(fptr_pops, byteoffset, SEEK_SET);
             if (read_reg_pops(&rp, fptr_pops) >= ERROR)
-                exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 50);
+                exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 60);
 
             if (reg_pops_matches_filter(&(filters[i]), &rp) == MATCH){
                 print_reg_pops(&rp);
@@ -77,12 +79,14 @@ void func11(){
             fseek(fptr_pops, HEADER_POPS_SIZE, SEEK_SET);
             for (int j = 0; j < hp.num_pops + hp.removed_count; j++){
 
-                int reg_result = read_reg_pops(&rp, fptr_pops);
+                int read_reg_result = read_reg_pops(&rp, fptr_pops);
 
-                if (reg_result >= ERROR)
-                    exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 60);
+                if (read_reg_result >= ERROR)
+                    exit_11(fptr_pops, fptr_index, begin, filters, n_selects, 70);
 
-                if (reg_result == OK_EMPTY) continue;
+                // Ignora registros deletados
+                if (read_reg_result == OK_EMPTY) 
+                    continue;
 
                 if (reg_pops_matches_filter(&(filters[i]), &rp) == MATCH){
                     print_reg_pops(&rp);
@@ -102,6 +106,7 @@ void func11(){
     fclose(fptr_pops);
     fclose(fptr_index);
 }
+
 
 // Rotina de saida antecipada da func11
 void exit_11(FILE* fptr_pops, FILE* fptr_index, Node* begin, Filter* filters, int n_selects, int error_place){

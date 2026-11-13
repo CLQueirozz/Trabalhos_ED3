@@ -5,8 +5,8 @@
 #include "utilst2.h"
 
 
-// Imprime erros para debug
-int return_error(const int error_code, const char* function_name, const int error_place){
+// Imprime erros para debug e retorna um código de erro
+int return_with_error(const int error_code, const char* function_name, const int error_place){
 
     if (DEBUG >= ERROR){
         switch (error_code){
@@ -40,7 +40,8 @@ int return_error(const int error_code, const char* function_name, const int erro
     return error_code;
 }
 
-// Encerra a execução e imprime uma mensagem de erro
+
+// Encerra a execução e imprime a mensagem de erro padrão
 void exit_with_error(FILE* fptr1, FILE* fptr2, int place){
 
     if (DEBUG >= ERROR)
@@ -52,6 +53,40 @@ void exit_with_error(FILE* fptr1, FILE* fptr2, int place){
     exit(0);
 }
 
+
+// Se existirem, remove as aspas duplas do buffer e guarda no value
+// Caso o value for NULO, ele volta como "\0"
+void scan_quote_string(char* buffer, char* value){
+    
+    char* token = strtok(buffer, " \r\n");
+    strcpy(value, token); 
+
+    // NULO
+    if (strcmp(value, NULO_str) == 0){
+        value[0] = '\0';
+        return;
+    }
+
+    // Se o valor tinha espaço e o strtok cortou pra fora, pega o resto até as próximas aspas duplas
+    if (value[0] == '"' && token[strlen(value)-1] != '"'){
+        token = strtok(NULL, "\"");
+        strcat(value, " ");
+        strcat(value, token);
+    }
+
+    // Pula aspas iniciais
+    if (value[0] == '"'){
+        char* temp = value;
+        temp++;
+        strcpy(value, temp);
+    } 
+    
+    // Pula aspas finais
+    if (value[strlen(value)-1] == '"')
+        value[strlen(value)-1] = '\0';
+
+    return;
+}
 
 /*
  * Você não precisa entender o código dessa função.
@@ -92,5 +127,4 @@ void BinarioNaTela(char *arquivo) {
     free(mb);
     fclose(fs);
 }
-
 
