@@ -4,7 +4,7 @@
 
 #include "func19.h"
 
-// Func grafos 3 (achar fluxo máximo do grafo ???)
+// Func grafos 3 (achar fluxo máximo entre dois vértices
 void func19(){
 
     // Separa o comando em arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2 n

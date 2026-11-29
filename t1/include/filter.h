@@ -6,8 +6,8 @@
 #define FIL_H
 
 #include "utils.h"
-#include "reg.h"
-#include "header.h"
+#include "regt1.h"
+#include "headert1.h"
 
 enum FIELD{
     IDPOPS = 1,

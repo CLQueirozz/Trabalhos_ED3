@@ -5,8 +5,8 @@
 #ifndef STK_H
 #define STK_H
 
-#include "reg.h"
-#include "header.h"
+#include "regt1.h"
+#include "headert1.h"
 #include "utils.h"
 
 

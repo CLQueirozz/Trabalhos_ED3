@@ -6,7 +6,7 @@
 #define FUN9_H
 
 #include "utilst2.h"
-#include "reg_pops.h"
+#include "reg_popst2.h"
 #include "headert2.h"
 #include "list.h"
 

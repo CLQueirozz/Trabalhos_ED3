@@ -2,7 +2,7 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include "reg_pops.h"
+#include "reg_popst2.h"
 
 
 // Escreve registro do arquivo pops em disco 

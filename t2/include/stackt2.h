@@ -5,7 +5,7 @@
 #ifndef STK_H
 #define STK_H
 
-#include "reg_pops.h"
+#include "reg_popst2.h"
 #include "headert2.h"
 #include "filtert2.h"
 #include "list.h"

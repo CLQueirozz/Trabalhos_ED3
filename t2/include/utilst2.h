@@ -44,10 +44,8 @@ static const char NO_RECORDS[25] = "Registro inexistente.\n";
 
 static const int NULL_INT = -1;
 static const char NULL_CHAR = '$';
-static const char NULL_STR[1] = "";
 static const char NULL_COUNTRYABV[3] = "$$";
 static const char SEP = '|';
-static const char* DOUBLE_QUOTE = "\"";
 
 
 int return_with_error(const int error_code, const char* function_name, const int error_place);

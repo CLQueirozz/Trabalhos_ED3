@@ -2,7 +2,7 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include "reg.h"
+#include "regt1.h"
 
 
 // Escreve registro em disco 

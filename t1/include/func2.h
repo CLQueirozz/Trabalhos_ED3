@@ -6,9 +6,9 @@
 #define FUN2_H
 
 #include "utils.h"
-#include "reg.h"
+#include "regt1.h"
 #include "filter.h"
-#include "header.h"
+#include "headert1.h"
 #include "stack.h"
 
 void func2();

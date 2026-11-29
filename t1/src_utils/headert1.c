@@ -2,7 +2,7 @@
 // Cecília Luis de Queiroz - 16817870
 // Thais Rodrigues Lindquist - 16813796
 
-#include "header.h"
+#include "headert1.h"
 
 // Header default
 Header create_header(const char status){

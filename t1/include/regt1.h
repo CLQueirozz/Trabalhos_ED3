@@ -6,7 +6,7 @@
 #define REG_H
 
 #include "utils.h"
-#include "header.h"
+#include "headert1.h"
 
 typedef struct{
     char rem;

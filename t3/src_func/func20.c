@@ -4,7 +4,7 @@
 
 #include "func20.h"
 
-// Func grafos 4 (achar distância minima,fazendo uma parada obrigatória)
+// Func grafos 4 (achar distância minima, fazendo uma parada obrigatória)
 void func20(){
 
     // Separa o comando em arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2 n
