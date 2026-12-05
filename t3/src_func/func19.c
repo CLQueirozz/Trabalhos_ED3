@@ -43,10 +43,10 @@ void func19(){
 
     // Instancia a lista de adjacência do tamanho do número de registros não removidos do arquivo pops
     Vertex adjacency_list[hp.num_pops];
-    int true_len = 0; // Quantas posições da lista de adjacência realmente vão ficar preenchidas
+    int n_vrtx = 0; // Quantidade de vértices do grafo
 
-    if (build_graph(adjacency_list, &true_len, fptr_pops, fptr_conn) >= ERROR){
-        free_graph(adjacency_list, true_len);
+    if (build_undirected_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR){
+        free_graph(adjacency_list, n_vrtx - 1);
         exit_with_error(fptr_pops, fptr_conn, 20);
     }
 
@@ -56,14 +56,18 @@ void func19(){
         char buffer[31];
         fgets(buffer, 29, stdin);
 
-        token = strtok(buffer, " ");    // idpops de origem
+        token = strtok(buffer, " ");    // Número da execução (ignorável)
+
+        token = strtok(NULL, " ");      // idpops de origem
         results[i][0] = atoi(token);
 
         token = strtok(NULL, " \r\n");  // idpops de destino
         results[i][1] = atoi(token);
 
-        // Calcular fluxo máximo ...
-        // results[i][2] = ?
+        if (max_flow(adjacency_list, n_vrtx, results[i][0], results[i][1], &(results[i][2])) >= ERROR){
+            free_graph(adjacency_list, n_vrtx - 1);
+            exit_with_error(fptr_pops, fptr_conn, 30);
+        }
     }
 
     // Printa os resultados
@@ -77,9 +81,104 @@ void func19(){
     }
     
     // Libera memória, fecha arquivos
-    free_graph(adjacency_list, true_len);
+    free_graph(adjacency_list, n_vrtx - 1);
 
     fclose(fptr_pops);
     fclose(fptr_conn);
 
 }
+
+
+// Calcula o fluxo máximo em Mbps entre dois pops (Edmonds-Karp)
+// O flow volta com -1 caso não seja possível calcular
+int max_flow(Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int* flow){
+
+    *flow = -1;
+
+    int source = find_index(adjacency_list, n_vrtx, idpops_source);
+    int sink = find_index(adjacency_list, n_vrtx, idpops_sink);
+
+    if (source == -1 || sink == -1 || source == sink)
+        return OK;
+
+    // Capacidade restante de cada aresta: residual[u*n_vrtx + v]
+    int* residual = (int*)calloc(n_vrtx*n_vrtx, sizeof(int));
+
+    if (residual == NULL)
+        return return_with_error(MEMORY_ERROR, "max_flow", 0);
+
+    for (int u = 0; u < n_vrtx; u++){
+
+        Edge* edge = adjacency_list[u].edges_begin;
+
+        while (edge != NULL){
+            int v = find_index(adjacency_list, n_vrtx, edge->idpops_conn);
+            int speed = edge_speed_mbps(edge);
+
+            if (speed != NULL_INT)
+                residual[u*n_vrtx + v] = speed;
+
+            edge = edge->next;
+        }
+    }
+
+    int parent[n_vrtx];
+    int total_flow = 0;
+
+    // Enquanto existir caminho com capacidade restante entre a origem e o destino
+    while (find_augmenting_path(residual, n_vrtx, source, sink, parent)){
+
+        // Menor capacidade restante do caminho
+        int bottleneck = residual[parent[sink]*n_vrtx + sink];
+
+        for (int v = sink; v != source; v = parent[v]){
+            if (residual[parent[v]*n_vrtx + v] < bottleneck)
+                bottleneck = residual[parent[v]*n_vrtx + v];
+        }
+
+        for (int v = sink; v != source; v = parent[v]){
+            residual[parent[v]*n_vrtx + v] -= bottleneck;
+            residual[v*n_vrtx + parent[v]] += bottleneck;
+        }
+
+        total_flow += bottleneck;
+    }
+
+    free(residual);
+
+    if (total_flow > 0)
+        *flow = total_flow;
+
+    return OK;
+}
+
+
+// Busca em largura por um caminho da origem até o destino usando só arestas com capacidade restante
+// O parent volta com o vértice anterior a cada vértice alcançado
+int find_augmenting_path(int* residual, int n_vrtx, int source, int sink, int* parent){
+
+    int queue[n_vrtx];
+    int queue_begin = 0;
+    int queue_end = 0;
+
+    for (int i = 0; i < n_vrtx; i++)
+        parent[i] = -1;
+
+    parent[source] = source;
+    queue[queue_end++] = source;
+
+    while (queue_begin < queue_end){
+
+        int u = queue[queue_begin++];
+
+        for (int v = 0; v < n_vrtx; v++){
+            if (parent[v] == -1 && residual[u*n_vrtx + v] > 0){
+                parent[v] = u;
+                queue[queue_end++] = v;
+            }
+        }
+    }
+
+    return parent[sink] != -1;
+}
+

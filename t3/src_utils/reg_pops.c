@@ -23,6 +23,12 @@ int write_reg_pops(const RegPops* rp, FILE* fptr_pops){
     fwrite(&(rp->name_country), (strlen(rp->name_country))*CHAR_SIZE, 1, fptr_pops);
     fwrite(&SEP, CHAR_SIZE, 1, fptr_pops);
 
+    // Preenche o lixo com $
+    int trash_size = rp->reg_size - (SMALLEST_REG_SIZE_POPS + strlen(rp->name_pops) + strlen(rp->name_country));
+
+    for (int i = 0; i < trash_size; i++)
+        fwrite(&NULL_CHAR, CHAR_SIZE, 1, fptr_pops);
+
     return OK;
 }
 
@@ -52,6 +58,7 @@ int read_reg_pops(RegPops* rp, FILE* fptr_pops){
 
     fread(&(rp->idpops), INT_SIZE, 1, fptr_pops);
     fread(&(rp->country_abv), 2*CHAR_SIZE, 1, fptr_pops);
+    rp->country_abv[2] = '\0';
 
     int rest_of_reg_pops_len = rp->reg_size - (2*INT_SIZE + LONG_INT_SIZE+ 3*CHAR_SIZE);
     char buffer[150];
@@ -96,7 +103,8 @@ void print_reg_pops(const RegPops* rp, char end_of_line){
     if (rp->country_abv[0] == NULL_CHAR) printf("%s", NULO_str);
     else printf("%.2s", rp->country_abv);
 
-    printf("%c", end_of_line);
+    if (end_of_line != '\0')
+        printf("%c", end_of_line);
 
 }
 
@@ -117,6 +125,7 @@ int cmp_regpops_field(const RegPops* rp1, const RegPops* rp2, const int criterio
         case NAMEPOPS:
             return str_field_cmp(rp1->name_pops, rp2->name_pops);
     }
+    return return_with_error(ERROR, "cmp_regpops_field", 0);
 }
 
 

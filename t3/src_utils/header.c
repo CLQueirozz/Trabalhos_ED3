@@ -106,7 +106,7 @@ int read_header_conn(HeaderConn* hc, FILE* fptr_conn){
     fread(&(hc->status), CHAR_SIZE, 1, fptr_conn);
 
     if (hc->status == '0')
-        return_with_error(INCONSISTENT_CONN_ERROR, "read_header_conn", 2);
+        return return_with_error(INCONSISTENT_CONN_ERROR, "read_header_conn", 2);
 
     fread(&(hc->stack), INT_SIZE, 1, fptr_conn);
     fread(&(hc->next), INT_SIZE, 1, fptr_conn);

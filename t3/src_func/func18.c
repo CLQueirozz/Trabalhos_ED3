@@ -40,21 +40,56 @@ void func18(){
 
     // Instancia a lista de adjacência do tamanho do número de registros não removidos do arquivo pops
     Vertex adjacency_list[hp.num_pops];
-    int true_len = 0; // Quantas posições da lista de adjacência realmente vão ficar preenchidas
+    int n_vrtx = 0; // Quantidade de vértices do grafo
 
-    if (build_graph(adjacency_list, &true_len, fptr_pops, fptr_conn) >= ERROR)
+    if (build_undirected_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR){
+        free_graph(adjacency_list, n_vrtx - 1);
         exit_with_error(fptr_pops, fptr_conn, 20);
+    }
 
     int n_cycles = 0;
 
-    // Contar ciclos ...
+    // Conta os ciclos que começam em cada vértice
+    for (int i = 0; i < n_vrtx; i++){
+        adjacency_list[i].color = GRAY;
+        count_cycles(adjacency_list, n_vrtx, i, i, 1, &n_cycles);
+        adjacency_list[i].color = WHITE;
+    }
+
+    // Cada ciclo é encontrado duas vezes, uma em cada sentido
+    n_cycles /= 2;
 
     printf("Quantidade de ciclos: %d\n", n_cycles);
 
     // Libera memória, fecha arquivos
-    free_graph(adjacency_list, true_len);
+    free_graph(adjacency_list, n_vrtx - 1);
 
     fclose(fptr_pops);
     fclose(fptr_conn);
 
+}
+
+
+// Conta os ciclos que começam e terminam no vértice origin, passando só por vértices de posição maior que a dele
+// Os vértices GRAY são os que estão no caminho atual
+void count_cycles(Vertex* adjacency_list, int n_vrtx, int origin, int current, int path_len, int* n_cycles){
+
+    Edge* edge = adjacency_list[current].edges_begin;
+
+    while (edge != NULL){
+
+        int next = find_index(adjacency_list, n_vrtx, edge->idpops_conn);
+
+        // Voltou para a origem com pelo menos 3 vértices no caminho
+        if (next == origin && path_len >= 3)
+            (*n_cycles)++;
+
+        else if (next > origin && adjacency_list[next].color == WHITE){
+            adjacency_list[next].color = GRAY;
+            count_cycles(adjacency_list, n_vrtx, origin, next, path_len + 1, n_cycles);
+            adjacency_list[next].color = WHITE;
+        }
+
+        edge = edge->next;
+    }
 }

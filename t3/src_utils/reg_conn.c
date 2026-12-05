@@ -90,6 +90,8 @@ int cmp_regconn_field(const RegConn* rc1, const RegConn* rc2, const int criterio
         case UNIT:      
             return char_field_cmp(rc1->unit, rc2->unit);
     }
+
+    return return_with_error(ERROR, "cmp_regconn_field", 0);   // Critério inválido, não há diferença entre os registros
 }
 
 // Compara dois reg_conn, seguindo varios critérios, para usar no qsort

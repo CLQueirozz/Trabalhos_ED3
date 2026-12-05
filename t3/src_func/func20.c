@@ -43,10 +43,10 @@ void func20(){
 
     // Instancia a lista de adjacência do tamanho do número de registros não removidos do arquivo pops
     Vertex adjacency_list[hp.num_pops];
-    int true_len = 0; // Quantas posições da lista de adjacência realmente vão ficar preenchidas
+    int n_vrtx = 0; // Quantidade de vértices do grafo
 
-    if (build_graph(adjacency_list, &true_len, fptr_pops, fptr_conn) >= ERROR){
-        free_graph(adjacency_list, true_len);
+    if (build_undirected_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR){
+        free_graph(adjacency_list, n_vrtx - 1);
         exit_with_error(fptr_pops, fptr_conn, 20);
     }
 
@@ -56,7 +56,9 @@ void func20(){
         char buffer[31];
         fgets(buffer, 29, stdin);
 
-        token = strtok(buffer, " ");    // idpops de origem
+        token = strtok(buffer, " ");    // Número da execução (ignorável)
+
+        token = strtok(NULL, " ");      // idpops de origem
         results[i][0] = atoi(token);
 
         token = strtok(NULL, " ");      // idpops de destino
@@ -65,8 +67,7 @@ void func20(){
         token = strtok(NULL, " \r\n");  // idpops de parada
         results[i][2] = atoi(token);
 
-        // Calcular distância minima ...
-        // results[i][3] = ?
+        results[i][3] = shortest_path_with_stop(adjacency_list, n_vrtx, results[i][0], results[i][1], results[i][2]);
     }
 
     // Printa os resultados
@@ -83,8 +84,75 @@ void func20(){
     }
     
     // Libera memória, fecha arquivos
-    free_graph(adjacency_list, true_len);
+    free_graph(adjacency_list, n_vrtx - 1);
 
     fclose(fptr_pops);
     fclose(fptr_conn);
+}
+
+
+// Retorna o comprimento do caminho mínimo em Mbps entre dois pops passando pela parada, ou -1 caso não exista
+int shortest_path_with_stop(Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int idpops_stop){
+
+    int source = find_index(adjacency_list, n_vrtx, idpops_source);
+    int sink = find_index(adjacency_list, n_vrtx, idpops_sink);
+    int stop = find_index(adjacency_list, n_vrtx, idpops_stop);
+
+    if (source == -1 || sink == -1 || stop == -1)
+        return -1;
+
+    int dist[n_vrtx];
+
+    dijkstra(adjacency_list, n_vrtx, source, dist);
+    int dist_to_stop = dist[stop];
+
+    dijkstra(adjacency_list, n_vrtx, stop, dist);
+    int dist_from_stop = dist[sink];
+
+    if (dist_to_stop == NULL_INT || dist_from_stop == NULL_INT)
+        return -1;
+
+    return dist_to_stop + dist_from_stop;
+}
+
+
+// Calcula a menor distância em Mbps da origem até cada vértice (NULL_INT para os inalcançáveis)
+void dijkstra(Vertex* adjacency_list, int n_vrtx, int source, int* dist){
+
+    int done[n_vrtx];
+
+    for (int i = 0; i < n_vrtx; i++){
+        dist[i] = NULL_INT;
+        done[i] = 0;
+    }
+
+    dist[source] = 0;
+
+    for (int step = 0; step < n_vrtx; step++){
+
+        // Vértice ainda não finalizado com a menor distância
+        int u = -1;
+
+        for (int i = 0; i < n_vrtx; i++){
+            if (!done[i] && dist[i] != NULL_INT && (u == -1 || dist[i] < dist[u]))
+                u = i;
+        }
+
+        if (u == -1)
+            break;
+
+        done[u] = 1;
+
+        Edge* edge = adjacency_list[u].edges_begin;
+
+        while (edge != NULL){
+            int v = find_index(adjacency_list, n_vrtx, edge->idpops_conn);
+            int speed = edge_speed_mbps(edge);
+
+            if (speed != NULL_INT && (dist[v] == NULL_INT || dist[u] + speed < dist[v]))
+                dist[v] = dist[u] + speed;
+
+            edge = edge->next;
+        }
+    }
 }

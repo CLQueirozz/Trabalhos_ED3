@@ -12,5 +12,7 @@
 #include "graphs.h"
 
 void func20();
+int shortest_path_with_stop(Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int idpops_stop);
+void dijkstra(Vertex* adjacency_list, int n_vrtx, int source, int* dist);
 
 #endif

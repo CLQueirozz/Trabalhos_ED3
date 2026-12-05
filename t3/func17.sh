@@ -4,7 +4,7 @@ bBLUE='\e[1;34m'
 
 NC='\e[0m'
 
-echo -e "${bBLUE}Rodando func16 ... ${NC}"
+echo -e "${bBLUE}Rodando func17 ... ${NC}"
 
 make
 

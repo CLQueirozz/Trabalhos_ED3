@@ -39,7 +39,7 @@ enum CODES {
 
 };
 
-#define DEBUG ERROR
+#define DEBUG 0
 
 enum FIELD{
     IDPOPS = 0,

@@ -12,5 +12,6 @@
 #include "graphs.h"
 
 void func18();
+void count_cycles(Vertex* adjacency_list, int n_vrtx, int origin, int current, int path_len, int* n_cycles);
 
 #endif
