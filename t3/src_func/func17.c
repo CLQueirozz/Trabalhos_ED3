@@ -36,14 +36,14 @@ void func17(){
 
     // Instancia a lista de adjacência do tamanho do número de registros não removidos do arquivo pops
     Vertex adjacency_list[hp.num_pops];
-    int true_len = 0; // Quantas posições da lista de adjacência realmente vão ficar preenchidas
+    int n_vrtx = 0; // Quantas posições da lista de adjacência realmente vão ficar preenchidas
 
-    if (build_graph(adjacency_list, &true_len, fptr_pops, fptr_conn) >= ERROR)
+    if (build_undirected_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR)
         exit_with_error(fptr_pops, fptr_conn, 20);
 
-    print_graph(adjacency_list, true_len);
+    print_graph(adjacency_list, n_vrtx);
 
-    free_graph(adjacency_list, true_len);
+    free_graph(adjacency_list, n_vrtx);
 
     fclose(fptr_pops);
     fclose(fptr_conn);

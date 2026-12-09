@@ -68,8 +68,8 @@ void print_reg_conn(const RegConn* rc, int print_idpops){
     if (rc->speed == NULL_INT) printf("%s ", NULO_str);
     else printf("%d ", rc->speed);
 
-    if (rc->unit == NULL_CHAR) printf("%s", NULO_str);
-    else printf("%c", rc->unit);
+    if (rc->unit == NULL_CHAR) printf("%s\n", NULO_str);
+    else printf("%c\n", rc->unit);
 
 }
 

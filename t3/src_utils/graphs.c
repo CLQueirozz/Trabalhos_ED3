@@ -68,58 +68,6 @@ int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int p
     
 }
 
-// Gera a lista de adjacências
-int build_graph(Vertex* adjacency_list, int* final_len, FILE* fptr_pops, FILE* fptr_conn){
-
-    RegPops rp;
-    RegConn rc;
-
-    int last_idpops = -1;
-    int join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, 2);
-
-    int i = 0;
-
-    while (join_result != EOF_BIN){
-
-        // Erro ao ler de um dos binarios
-        if (join_result >= ERROR)
-            return return_with_error(ERROR, "build_graph", 0);
-
-        // Existe conexão entre os registros
-        if (join_result == MATCH){
-
-            // A conexão é com um idpops novo: avança o vetor de vértices
-            if (rp.idpops != last_idpops){
-                if (last_idpops != -1)
-                    i++;
-
-                last_idpops = rp.idpops;
-
-                adjacency_list[i].rp = rp;
-                adjacency_list[i].color = WHITE;
-                adjacency_list[i].edges_begin = NULL;
-            }
-
-            if (insert_new_edge(&(adjacency_list[i]), &rc) >= ERROR)
-                return return_with_error(ERROR, "build_graph", 1);
-
-            join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, 1);
-
-        }
-
-        // Não existe conexão entre os registros
-        if (join_result == NOT_MATCH){
-            join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, 0);
-        }
-
-    }
-
-    // Caso nenhum registro tenha feito junção
-    *final_len = (last_idpops == -1) ? -1 : i;
-
-    return OK;
-}
-
 
 // Coloca uma nova aresta na lista de adjacência do vértice
 int insert_new_edge(Vertex* vrtx, const RegConn* rc){
@@ -162,7 +110,7 @@ int insert_new_edge(Vertex* vrtx, const RegConn* rc){
 // Libera a memória das listas encadeadas dos grafos
 void free_graph(Vertex* adjacency_list, int n_vrtx){
 
-    for (int i = 0; i<=n_vrtx; i ++){
+    for (int i = 0; i<n_vrtx; i ++){
 
         Edge* current = adjacency_list[i].edges_begin;
         
@@ -179,30 +127,22 @@ void free_graph(Vertex* adjacency_list, int n_vrtx){
 // Mostra os vértices e as suas respectivas arestas do grafo
 void print_graph(Vertex* adjacency_list, int n_vrtx){
 
-    for (int i = 0; i<=n_vrtx; i ++){
-
-        print_reg_pops(&(adjacency_list[i].rp), '\0');
+    for (int i = 0; i<n_vrtx; i ++){
 
         Edge* current = adjacency_list[i].edges_begin;
         
         while (current != NULL) {
-            print_edge(current);
+            print_reg_pops(&(adjacency_list[i].rp), ' ');
+
+            if (current->idpops_conn != NULL_INT) printf("%d ", current->idpops_conn);
+            else printf("%s ", NULO_str);
+
+            if (current->speed_gbps != NULL_INT) printf("%d Mbps\n", edge_speed_mbps(current));
+            else printf("%s\n", NULO_str);
+
             current = current->next;
         }
-
-        printf("\n");
     }
-}
-
-// Mostra uma aresta do grafo
-void print_edge(Edge* edge){
-
-    if (edge->idpops_conn != NULL_INT) printf(" %d ", edge->idpops_conn);
-    else printf(" %s ", NULO_str);
-
-    if (edge->speed_gbps != NULL_INT) printf("%d Mbps", (int)(1024 * edge->speed_gbps));
-    else printf("%s", NULO_str);
-
 }
 
 

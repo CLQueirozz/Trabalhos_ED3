@@ -37,8 +37,6 @@ void func16(){
     RegConn rc;
 
     int found_record = 0;
-
-    int last_idpops = -1;
     int join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, 2);
 
     // Itera sobre os registros dos 2 arquivos
@@ -51,23 +49,9 @@ void func16(){
         // Existe conexão entre os registros
         else if (join_result == MATCH){
 
-            // A conexão é com um idpops novo
-            if (rp.idpops != last_idpops){
+            print_reg_pops(&rp, ' ');
+            print_reg_conn(&rc, 0);
                 
-                if (last_idpops != -1)
-                    printf("\n");
-
-                print_reg_pops(&rp, ' ');
-                print_reg_conn(&rc, 0);
-                last_idpops = rp.idpops;
-            }
-
-            // A conexão é com o mesmo idpops de antes
-            else{
-                printf(" ");
-                print_reg_conn(&rc, 0);
-            }
-
             found_record = 1;
 
             join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, 1);
@@ -80,9 +64,6 @@ void func16(){
 
     if (found_record == 0)
         printf("%s", NO_RECORDS); 
-
-    else
-        printf("\n");
 
     // Fecha arquivos
     fclose(fptr_conn);

@@ -29,11 +29,9 @@ typedef struct {
 
 
 int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int premove);
-int build_graph(Vertex* adjacency_list, int* final_len, FILE* fptr_pops, FILE* fptr_conn);
 int insert_new_edge(Vertex* vrtx, const RegConn* rc);
 void free_graph(Vertex* adjacency_list, int n_vrtx);
 void print_graph(Vertex* adjacency_list, int n_vrtx);
-void print_edge(Edge* edge);
 int find_index(Vertex* adjacency_list, int n_vrtx, int idpops);
 int has_edge(Vertex* vrtx, int idpops_conn);
 int build_undirected_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr_conn);
