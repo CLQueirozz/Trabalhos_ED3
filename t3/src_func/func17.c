@@ -38,7 +38,7 @@ void func17(){
     Vertex adjacency_list[hp.num_pops];
     int n_vrtx = 0; // Quantas posições da lista de adjacência realmente vão ficar preenchidas
 
-    if (build_undirected_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR)
+    if (build_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR)
         exit_with_error(fptr_pops, fptr_conn, 20);
 
     print_graph(adjacency_list, n_vrtx);

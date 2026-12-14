@@ -27,7 +27,8 @@ enum CODES {
     OK_EMPTY = -1,                  // Registro encontrado/lido, porém removido
     MATCH = 21,                     // O regpops e o regconn tem o mesmo idpops
     NOT_MATCH = 22,                 // O regpops e o regconn não tem o mesmo idpops
-    EOF_BIN = 23,
+    EOF_CONN = 23,                  // Fim do arquivo conn
+    EOF_POPS = 24,                  // Fim do arquivo pops
 
     ERROR = 30,                     // Erro genérico
     MEMORY_ERROR = 31,              // Erro ao alocar memória

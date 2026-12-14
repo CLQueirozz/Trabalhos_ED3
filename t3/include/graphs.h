@@ -34,7 +34,8 @@ void free_graph(Vertex* adjacency_list, int n_vrtx);
 void print_graph(Vertex* adjacency_list, int n_vrtx);
 int find_index(Vertex* adjacency_list, int n_vrtx, int idpops);
 int has_edge(Vertex* vrtx, int idpops_conn);
-int build_undirected_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr_conn);
+int build_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr_conn);
 int edge_speed_mbps(Edge* edge);
+void print_edge(Edge* edge);
 
 #endif

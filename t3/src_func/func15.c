@@ -89,11 +89,6 @@ void func15_conn(char* entry_filename_bin, char* ordered_filename_bin, int* crit
     if (fptr_ordered_conn == NULL)
         exit_with_error(fptr_conn, fptr_ordered_conn, 30);
 
-    // O arquivo ordenado não tem registros removidos
-    hc.stack = -1;
-    hc.next = hc.pair_count;
-    hc.removed_count = 0;
-
     // Escreve o header como inconsistente no arquivo ordenado
     hc.status = '0';
     if (write_header_conn(&hc, fptr_ordered_conn) >= ERROR)
@@ -151,14 +146,6 @@ void func15_pops(char* entry_filename_bin, char* ordered_filename_bin, int* crit
     FILE* fptr_ordered_pops = fopen(ordered_filename_bin, "wb");
     if (fptr_ordered_pops == NULL)
         exit_with_error(fptr_pops, fptr_ordered_pops, 30);
-
-    // O arquivo ordenado não tem registros removidos
-    hp.stack = -1;
-    hp.next = HEADER_POPS_SIZE;
-    hp.removed_count = 0;
-
-    for (int i=0; i<hp.num_pops; i++)
-        hp.next += rp_array[i].reg_size;
 
     // Escreve o header como inconsistente no arquivo ordenado
     hp.status = '0';

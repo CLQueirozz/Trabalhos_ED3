@@ -45,8 +45,8 @@ void func19(){
     Vertex adjacency_list[hp.num_pops];
     int n_vrtx = 0; // Quantidade de vértices do grafo
 
-    if (build_undirected_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR){
-        free_graph(adjacency_list, n_vrtx - 1);
+    if (build_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR){
+        free_graph(adjacency_list, n_vrtx);
         exit_with_error(fptr_pops, fptr_conn, 20);
     }
 
@@ -65,7 +65,7 @@ void func19(){
         results[i][1] = atoi(token);
 
         if (max_flow(adjacency_list, n_vrtx, results[i][0], results[i][1], &(results[i][2])) >= ERROR){
-            free_graph(adjacency_list, n_vrtx - 1);
+            free_graph(adjacency_list, n_vrtx);
             exit_with_error(fptr_pops, fptr_conn, 30);
         }
     }
@@ -81,7 +81,7 @@ void func19(){
     }
     
     // Libera memória, fecha arquivos
-    free_graph(adjacency_list, n_vrtx - 1);
+    free_graph(adjacency_list, n_vrtx);
 
     fclose(fptr_pops);
     fclose(fptr_conn);
@@ -181,4 +181,3 @@ int find_augmenting_path(int* residual, int n_vrtx, int source, int sink, int* p
 
     return parent[sink] != -1;
 }
-

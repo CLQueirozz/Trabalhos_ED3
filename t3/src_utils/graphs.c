@@ -12,26 +12,25 @@ int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int p
     int pops_read_result = 0;
 
     // É necessário ler do arquivo conn antes de verificar os idpops
-    if (premove == 1){
+    if (premove >= 1){
         conn_read_result = next_conn(rc, fptr_conn);
 
         if (conn_read_result >= ERROR)
             return return_with_error(ERROR, "check_join", 0);
         
-        if (conn_read_result == EOF_BIN)
-            return EOF_BIN;    
+        if (conn_read_result == EOF_CONN)
+            return EOF_CONN;    
     }
 
-    // É necessário ler do arquivo pops e do conn antes de verificar os idpops
+    // É necessário ler do arquivo pops (e também do conn, que já leu) antes de verificar os idpops
     if (premove == 2){
-        conn_read_result = next_conn(rc, fptr_conn);
         pops_read_result = next_pops(rp, fptr_pops);
 
-        if (conn_read_result >= ERROR || pops_read_result >= ERROR)
+        if (pops_read_result >= ERROR)
             return return_with_error(ERROR, "check_join", 1);
         
-        if (conn_read_result == EOF_BIN || pops_read_result == EOF_BIN)
-            return EOF_BIN;
+        if (pops_read_result == EOF_POPS)
+            return EOF_POPS;
     }
 
     // É necessário avançar o conn
@@ -42,8 +41,8 @@ int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int p
         if (conn_read_result >= ERROR)
             return return_with_error(ERROR, "check_join", 2);
         
-        if (conn_read_result == EOF_BIN)
-            return EOF_BIN;    
+        if (conn_read_result == EOF_CONN)
+            return EOF_CONN;
 
         return NOT_MATCH;
     }
@@ -56,16 +55,122 @@ int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int p
         if (pops_read_result >= ERROR)
             return return_with_error(ERROR, "check_join", 3);
         
-        if (pops_read_result == EOF_BIN)
-            return EOF_BIN;
+        if (pops_read_result == EOF_POPS)
+            return EOF_POPS;
 
         return NOT_MATCH;
     }
 
-    // O próximo check_join vem com premove 1
+    // O próximo check_join deve vir com premove 1!!!
     else
         return MATCH;
     
+}
+
+// Gera a lista de adjacências do grafo não direcionado, com todos os registros pops como vértices
+// O n_vrtx volta com a quantidade de vértices
+int build_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr_conn){
+
+    RegPops rp;
+    RegConn rc;
+
+    int next_available_index = 0;   // Contador para saber ONDE inserir os novos vértices na lista de adjacência
+    int last_idpops = -1;   // Guarda o último idpops visto para saber QUANDO avançar uma posição na lista de adjacência
+    int premove = -1;
+
+    int join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, 2);
+
+    // Conexões idpops -> idpopsconn
+    while ((join_result != EOF_CONN) && (join_result != EOF_POPS)){
+
+        // Erro ao ler de um dos binarios
+        if (join_result >= ERROR)
+            return return_with_error(ERROR, "build_graph", 0);
+
+        if (rp.idpops != last_idpops){
+            adjacency_list[next_available_index].rp = rp;
+            adjacency_list[next_available_index].color = WHITE;
+            adjacency_list[next_available_index].edges_begin = NULL;
+
+            last_idpops = rp.idpops;
+            next_available_index++;               
+        }
+
+        // Existe conexão entre os registros
+        if (join_result == MATCH){
+            if (insert_new_edge(&(adjacency_list[next_available_index-1]), &rc) >= ERROR)
+                return return_with_error(ERROR, "build_graph", 1);
+
+            premove = 1;
+
+        }
+
+        // Não existe conexão entre os registros
+        if (join_result == NOT_MATCH)
+            premove = 0;
+        
+        join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, premove);
+    }
+
+    // Pega os ultimos idpops
+    if (join_result != EOF_POPS){
+        int pops_r = next_pops(&rp, fptr_pops);
+
+        while (pops_r != EOF_POPS){
+            adjacency_list[next_available_index].rp = rp;
+            adjacency_list[next_available_index].color = WHITE;
+            adjacency_list[next_available_index].edges_begin = NULL;
+            next_available_index++;
+            pops_r = next_pops(&rp, fptr_pops);
+        }
+
+        if (pops_r >= ERROR){
+            return return_with_error(ERROR, "build_graph", 2);
+        }
+    }
+
+    // Conexões idpopsconn -> idpops
+    for (int i = 0; i < next_available_index; i++){
+
+        Edge* current = adjacency_list[i].edges_begin;
+
+        while (current != NULL){
+            int idpopsconn_index = find_index(adjacency_list, next_available_index, current->idpops_conn);
+
+            // Não existe esse vértice, logo não tem como criar uma lista para ele
+            if (idpopsconn_index == -1){
+                current = current->next;
+                continue;
+            }
+
+            rc.idpops_conn = adjacency_list[i].rp.idpops;
+            rc.speed = edge_speed_mbps(current); // Tem q converter de volta para int para usar o rc na insert_new_edge
+            rc.unit = 'M';
+
+            // Se ainda não existe a aresta idpopsconn -> idpops, insere-a
+            if (has_edge(&(adjacency_list[idpopsconn_index]), rc.idpops_conn) == 0){
+                if (insert_new_edge(&(adjacency_list[idpopsconn_index]), &rc) >= ERROR)
+                    return return_with_error(ERROR, "build_graph", 1);
+            }
+
+            current = current->next;
+
+        }
+    }
+
+    // Remove os ermitãos (ermitães? ermitões?)
+    int cursor = 0;
+    for (int k = 0; k < next_available_index; k++){
+        if (adjacency_list[k].edges_begin != NULL){
+            if (cursor != k)
+                adjacency_list[cursor] = adjacency_list[k];
+            cursor++;
+        }
+    }
+
+    *n_vrtx = cursor;
+
+    return OK;
 }
 
 
@@ -127,22 +232,31 @@ void free_graph(Vertex* adjacency_list, int n_vrtx){
 // Mostra os vértices e as suas respectivas arestas do grafo
 void print_graph(Vertex* adjacency_list, int n_vrtx){
 
-    for (int i = 0; i<n_vrtx; i ++){
+    for (int i = 0; i<n_vrtx; i++){
+
+        if (i >0)
+            printf("\n");
 
         Edge* current = adjacency_list[i].edges_begin;
+
+        print_reg_pops(&(adjacency_list[i].rp), '\0');
         
         while (current != NULL) {
-            print_reg_pops(&(adjacency_list[i].rp), ' ');
-
-            if (current->idpops_conn != NULL_INT) printf("%d ", current->idpops_conn);
-            else printf("%s ", NULO_str);
-
-            if (current->speed_gbps != NULL_INT) printf("%d Mbps\n", edge_speed_mbps(current));
-            else printf("%s\n", NULO_str);
-
+            print_edge(current);
             current = current->next;
-        }
+        }        
     }
+}
+
+// Mostra uma aresta do grafo
+void print_edge(Edge* edge){
+
+    if (edge->idpops_conn != NULL_INT) printf(" %d ", edge->idpops_conn);
+    else printf(" %s ", NULO_str);
+
+    if (edge->speed_gbps != NULL_INT) printf("%d Mbps", (int)(1024 * edge->speed_gbps));
+    else printf("%s", NULO_str);
+
 }
 
 
@@ -182,56 +296,6 @@ int has_edge(Vertex* vrtx, int idpops_conn){
     }
 
     return 0;
-}
-
-
-// Gera a lista de adjacências do grafo não direcionado, com todos os registros pops como vértices
-// O n_vrtx volta com a quantidade de vértices
-int build_undirected_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr_conn){
-
-    RegPops rp;
-    RegConn rc;
-
-    int read_result;
-    int i = 0;
-
-    while ((read_result = next_pops(&rp, fptr_pops)) == OK){
-        adjacency_list[i].rp = rp;
-        adjacency_list[i].color = WHITE;
-        adjacency_list[i].edges_begin = NULL;
-        i++;
-    }
-
-    *n_vrtx = i;
-
-    if (read_result >= ERROR)
-        return return_with_error(ERROR, "build_undirected_graph", 0);
-
-    while ((read_result = next_conn(&rc, fptr_conn)) == OK){
-
-        int u = find_index(adjacency_list, i, rc.idpops);
-        int v = find_index(adjacency_list, i, rc.idpops_conn);
-
-        // Ignora conexões com pops inexistente, consigo mesmo ou já inseridas no sentido contrário
-        if (u == -1 || v == -1 || u == v || has_edge(&(adjacency_list[u]), rc.idpops_conn))
-            continue;
-
-        if (insert_new_edge(&(adjacency_list[u]), &rc) >= ERROR)
-            return return_with_error(ERROR, "build_undirected_graph", 1);
-
-        // Aresta no sentido contrário
-        RegConn inverted_rc = rc;
-        inverted_rc.idpops = rc.idpops_conn;
-        inverted_rc.idpops_conn = rc.idpops;
-
-        if (insert_new_edge(&(adjacency_list[v]), &inverted_rc) >= ERROR)
-            return return_with_error(ERROR, "build_undirected_graph", 2);
-    }
-
-    if (read_result >= ERROR)
-        return return_with_error(ERROR, "build_undirected_graph", 3);
-
-    return OK;
 }
 
 

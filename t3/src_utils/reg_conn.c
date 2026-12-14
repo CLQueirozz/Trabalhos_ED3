@@ -35,7 +35,7 @@ int read_reg_conn(RegConn* rc, FILE* fptr_conn){
     size_t count = fread(&(rc->rem), 1, 1, fptr_conn);
 
     if (count == 0)
-        return EOF_BIN;
+        return EOF_CONN;
 
     // Se é para ignorar os removidos, retorna com flag de vazio
     if (rc->rem == '1'){
@@ -68,8 +68,8 @@ void print_reg_conn(const RegConn* rc, int print_idpops){
     if (rc->speed == NULL_INT) printf("%s ", NULO_str);
     else printf("%d ", rc->speed);
 
-    if (rc->unit == NULL_CHAR) printf("%s\n", NULO_str);
-    else printf("%c\n", rc->unit);
+    if (rc->unit == NULL_CHAR) printf("%s", NULO_str);
+    else printf("%c", rc->unit);
 
 }
 
@@ -90,8 +90,6 @@ int cmp_regconn_field(const RegConn* rc1, const RegConn* rc2, const int criterio
         case UNIT:      
             return char_field_cmp(rc1->unit, rc2->unit);
     }
-
-    return return_with_error(ERROR, "cmp_regconn_field", 0);   // Critério inválido, não há diferença entre os registros
 }
 
 // Compara dois reg_conn, seguindo varios critérios, para usar no qsort

@@ -42,8 +42,8 @@ void func18(){
     Vertex adjacency_list[hp.num_pops];
     int n_vrtx = 0; // Quantidade de vértices do grafo
 
-    if (build_undirected_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR){
-        free_graph(adjacency_list, n_vrtx - 1);
+    if (build_graph(adjacency_list, &n_vrtx, fptr_pops, fptr_conn) >= ERROR){
+        free_graph(adjacency_list, n_vrtx);
         exit_with_error(fptr_pops, fptr_conn, 20);
     }
 
@@ -62,7 +62,7 @@ void func18(){
     printf("Quantidade de ciclos: %d\n", n_cycles);
 
     // Libera memória, fecha arquivos
-    free_graph(adjacency_list, n_vrtx - 1);
+    free_graph(adjacency_list, n_vrtx);
 
     fclose(fptr_pops);
     fclose(fptr_conn);

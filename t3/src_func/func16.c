@@ -22,6 +22,7 @@ void func16(){
 
     token = strtok(NULL, " \n\r");  // Nome do campo 2 (ignorável, é idPoPs)
 
+    // Abre os arquivos, lê os headers
     FILE* fptr_pops = NULL;
     HeaderPops hp;
     FILE* fptr_conn = NULL;
@@ -37,10 +38,12 @@ void func16(){
     RegConn rc;
 
     int found_record = 0;
+
+    int last_idpops = -1;
     int join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, 2);
 
     // Itera sobre os registros dos 2 arquivos
-    while (join_result != EOF_BIN){
+    while ((join_result != EOF_CONN) && (join_result != EOF_POPS)){
 
         // Erro ao ler de um dos binarios
         if (join_result >= ERROR)
@@ -49,9 +52,23 @@ void func16(){
         // Existe conexão entre os registros
         else if (join_result == MATCH){
 
-            print_reg_pops(&rp, ' ');
-            print_reg_conn(&rc, 0);
+            // A conexão é com um idpops novo
+            if (rp.idpops != last_idpops){
                 
+                if (last_idpops != -1)
+                    printf("\n");
+
+                print_reg_pops(&rp, ' ');
+                print_reg_conn(&rc, 0);
+                last_idpops = rp.idpops;
+            }
+
+            // A conexão é com o mesmo idpops de antes
+            else{
+                printf(" ");
+                print_reg_conn(&rc, 0);
+            }
+
             found_record = 1;
 
             join_result = check_join(&rp, &rc, fptr_pops, fptr_conn, 1);
@@ -64,6 +81,9 @@ void func16(){
 
     if (found_record == 0)
         printf("%s", NO_RECORDS); 
+
+    else
+        printf("\n");
 
     // Fecha arquivos
     fclose(fptr_conn);
