@@ -4,7 +4,7 @@
 
 #include "func19.h"
 
-// Func grafos 3 (achar fluxo máximo entre dois vértices
+// Propósito: Achar fluxo máximo entre dois vértices
 void func19(){
 
     // Separa o comando em arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2 n
@@ -89,9 +89,11 @@ void func19(){
 }
 
 
-// Calcula o fluxo máximo em Mbps entre dois pops (Edmonds-Karp)
-// O flow volta com -1 caso não seja possível calcular
-int max_flow(Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int* flow){
+// Propósito: Calcular o fluxo máximo em Mbps entre dois pops (Edmonds-Karp)
+// Ponteiros: 
+//      flow: Volta com o fluxo máximo em Mbps entre a origem e o destino, ou -1 caso não seja possível calcular
+// Retorno: Algum enum CODES (OK, MEMORY_ERROR)
+int max_flow(const Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int* flow){
 
     *flow = -1;
 
@@ -153,9 +155,12 @@ int max_flow(Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_s
 }
 
 
-// Busca em largura por um caminho da origem até o destino usando só arestas com capacidade restante
-// O parent volta com o vértice anterior a cada vértice alcançado
-int find_augmenting_path(int* residual, int n_vrtx, int source, int sink, int* parent){
+// Propósito: Buscar em largura por um caminho da origem até o destino usando só arestas com capacidade restante
+// Ponteiros: 
+//      residual: Matriz com a capacidade restante de cada aresta (residual[u*n_vrtx + v]), não é alterada
+//      parent: Volta com o vértice anterior a cada vértice alcançado (-1 para os não alcançados)
+// Retorno: 1 se existe caminho da origem até o destino, 0 caso contrário
+int find_augmenting_path(const int* residual, int n_vrtx, int source, int sink, int* parent){
 
     int queue[n_vrtx];
     int queue_begin = 0;

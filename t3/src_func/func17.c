@@ -4,7 +4,7 @@
 
 #include "func17.h"
 
-// Func grafos 1 (montar e exibir o grafo)
+// Propósito: Montar e exibir o grafo a partir da junção de diferentes pops de acordo com o conectapops
 void func17(){
 
     // Separa o comando em arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2

@@ -6,8 +6,9 @@
 
 int func_num = -1;
 
-// Imprime erros para debug e retorna um código de erro
-int return_with_error(const int error_code, const char* function_name, const int error_place){
+// Propósito: Imprimir erros comuns para debug
+// Retorno: Algum enum CODES (*ERROR)
+int return_with_error(int error_code, const char* function_name, int error_place){
 
     if (DEBUG >= ERROR){
         switch (error_code){
@@ -42,7 +43,9 @@ int return_with_error(const int error_code, const char* function_name, const int
 }
 
 
-// Encerra a execução e imprime a mensagem de erro padrão
+// Propósito:
+//      Imprimir a mensagem de erro padronizada correspondente a variavel global func_num
+//      Encerrar a execução antecipadamente
 void exit_with_error(FILE* fptr1, FILE* fptr2, int place){
 
     if (DEBUG >= ERROR)
@@ -61,46 +64,13 @@ void exit_with_error(FILE* fptr1, FILE* fptr2, int place){
 }
 
 
-// Se existirem, remove as aspas duplas do buffer e guarda no value
-// Caso o value for NULO, ele volta como "\0"
-void scan_quote_string(char* buffer, char* value){
-    
-    char* token = strtok(buffer, " \r\n");
-    strcpy(value, token); 
-
-    // NULO
-    if (strcmp(value, NULO_str) == 0){
-        value[0] = '\0';
-        return;
-    }
-
-    // Se o valor tinha espaço e o strtok cortou pra fora, pega o resto até as próximas aspas duplas
-    if (value[0] == '"' && token[strlen(value)-1] != '"'){
-        token = strtok(NULL, "\"");
-        strcat(value, " ");
-        strcat(value, token);
-    }
-
-    // Pula aspas iniciais
-    if (value[0] == '"'){
-        char* temp = value;
-        temp++;
-        strcpy(value, temp);
-    } 
-    
-    // Pula aspas finais
-    if (value[strlen(value)-1] == '"')
-        value[strlen(value)-1] = '\0';
-
-    return;
-}
-
-// Compara dois inteiros, marcando nulos como inferior
+// Propósito: Comparar dois campos inteiros, marcando nulos como inferior
+// Retorno: 1 se a > b OU apenas b nulo, -1 se a < b OU apenas a nulo, 0 se a == b
 int int_field_cmp(const int a, const int b){
-    if (a == -1)
-        return b == -1 ? 0 : -1;
+    if (a == NULL_INT)
+        return b == NULL_INT ? 0 : -1;
 
-    if (b == -1 || a > b)
+    if (b == NULL_INT || a > b)
         return 1;
 
     else if (a < b)
@@ -110,23 +80,27 @@ int int_field_cmp(const int a, const int b){
         return 0;
 }
 
-// Compara dois chars, marcando nulos como inferior
+
+// Propósito: Comparar dois campos chars, marcando nulos como inferior
+// Retorno: 1 se a > b OU apenas b nulo, -1 se a < b OU apenas a nulo, 0 se a == b
 int char_field_cmp(const char a, char b){
-    if (a == '$')
-        return b == '$' ? 0 : -1;
+    if (a == NULL_CHAR)
+        return b == NULL_CHAR ? 0 : -1;
     
-    if (b == '$')
+    if (b == NULL_CHAR)
         return 1;
 
     return int_field_cmp((int)a, (int)b);
 }
 
-// Compara duas strings, marcando nulos como inferior
-int str_field_cmp(const char* a, const char* b){
-    if (a[0] == '$' || a[0] == '\0')
-        return (b[0] == '$' || b[0] == '\0') ? 0 : -1;
 
-    if (b[0] == '$' || b[0] == '\0')
+// Propósito: Comparar dois campos strings, marcando nulos como inferior
+// Retorno: 1 se a > b OU apenas b nulo, -1 se a < b OU apenas a nulo, 0 se a == b
+int str_field_cmp(const char* a, const char* b){
+    if (a[0] == NULL_CHAR || a[0] == '\0')
+        return (b[0] == NULL_CHAR || b[0] == '\0') ? 0 : -1;
+
+    if (b[0] == NULL_CHAR || b[0] == '\0')
         return 1;
 
     return strcmp(a, b);

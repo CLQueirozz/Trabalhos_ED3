@@ -4,7 +4,7 @@
 
 #include "func16.h"
 
-// SELECT * FROM table1 JOIN table2 ON table1.column_a = table2.column_b
+// Propósito: Fazer a junção de diferentes pops de acordo com o conectapops
 void func16(){
 
     // Separa o comando em arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2

@@ -71,12 +71,14 @@ static const char NULL_CHAR = '$';
 static const char NULL_COUNTRYABV[3] = "$$";
 static const char SEP = '|';
 
-int return_with_error(const int error_code, const char* function_name, const int error_place);
+
+
+int return_with_error(int error_code, const char* function_name, int error_place);
 void exit_with_error(FILE* fptr1, FILE* fptr2, int place);
-void BinarioNaTela(char *arquivo);
-void scan_quote_string(char* buffer, char* value);
-int int_field_cmp(const int a,const  int b);
-int char_field_cmp(const char a, const char b);
+int int_field_cmp(const int a, const int b);
+int char_field_cmp(const char a, char b);
 int str_field_cmp(const char* a, const char* b);
+void BinarioNaTela(char *arquivo);
+
 
 #endif

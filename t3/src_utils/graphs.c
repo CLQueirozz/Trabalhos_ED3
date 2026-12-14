@@ -4,15 +4,20 @@
 
 #include "graphs.h"
 
-// Verifica se é possível fazer o JOIN de dois registros de arquivos diferentes
-// Os primeiros registros de cada arquivo já tem que estar lidos!
+// Propósito: 
+//      Verificar se existe uma junção entre dois registros de arquivos diferentes
+//      Avançar os ponteiros de arquivos para encontrar as próximas junções mais rapidamente
+// Ponteiros: 
+//      fptr_conn e fptr_pops: Pode voltar avançado 1 ou mais registros a depender do estado da junção
+//      rc e rp: Pode voltar avançado com outro conteúdo a depender do estado da junção
+// Retorno: Algum enum CODES (OK, MATCH, NOT_MATCH, EOF_*, ERROR)
 int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int premove){
 
     int conn_read_result = 0;
     int pops_read_result = 0;
 
     // É necessário ler do arquivo conn antes de verificar os idpops
-    if (premove >= 1){
+    if (premove > 0){
         conn_read_result = next_conn(rc, fptr_conn);
 
         if (conn_read_result >= ERROR)
@@ -22,8 +27,8 @@ int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int p
             return EOF_CONN;    
     }
 
-    // É necessário ler do arquivo pops (e também do conn, que já leu) antes de verificar os idpops
-    if (premove == 2){
+    // É necessário ler do arquivo pops (e também do conn, que já leu acima) antes de verificar os idpops
+    if (premove > 1){
         pops_read_result = next_pops(rp, fptr_pops);
 
         if (pops_read_result >= ERROR)
@@ -33,7 +38,7 @@ int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int p
             return EOF_POPS;
     }
 
-    // É necessário avançar o conn
+    // Não existe junção e é necessário avançar o conn
     if (rp->idpops > rc->idpops){
 
         conn_read_result = next_conn(rc, fptr_conn);
@@ -47,7 +52,7 @@ int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int p
         return NOT_MATCH;
     }
 
-    // É necessário avançar o pops
+    // Não existe junção e é necessário avançar o pops
     else if (rp->idpops < rc->idpops){
 
         pops_read_result = next_pops(rp, fptr_pops);
@@ -61,14 +66,19 @@ int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int p
         return NOT_MATCH;
     }
 
-    // O próximo check_join deve vir com premove 1!!!
+    // Existe junção
     else
-        return MATCH;
+        return MATCH; // O próximo check_join deve vir com premove 1!!!
     
 }
 
-// Gera a lista de adjacências do grafo não direcionado, com todos os registros pops como vértices
-// O n_vrtx volta com a quantidade de vértices
+// Propósito: Gerar a lista de adjacências do grafo não direcionado ...
+// com todos os registros pops com alguma conexão como vértices
+// Ponteiros: 
+//      adjacency_list: Vetor, precisa já vir alocado, volta com todos os vértices que tem pelo menos alguma conexão
+//      n_vrtx: Volta com a quantidade de vértices realmente preenchida do vetor adjacency_list
+//      fptr_pops e fptr_conn: Voltam no fim dos seus respectivos arquivos
+// Retorno: Algum enum CODES (OK, ERROR)
 int build_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr_conn){
 
     RegPops rp;
@@ -174,9 +184,12 @@ int build_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr
 }
 
 
-// Coloca uma nova aresta na lista de adjacência do vértice
+// Propósito: Inserir uma nova aresta na lista de adjacência do vértice
+// Ponteiros: vrtx: Volta com uma nova aresta em sua lista encadeada
+// Retorno: Algum enum CODES (OK, MEMORY_ERROR)
 int insert_new_edge(Vertex* vrtx, const RegConn* rc){
 
+    // Aloca a nova aresta
     Edge* new_edge = (Edge*)malloc(sizeof(Edge));
 
     if (new_edge == NULL)
@@ -185,6 +198,7 @@ int insert_new_edge(Vertex* vrtx, const RegConn* rc){
     new_edge->next = NULL;
     new_edge->idpops_conn = rc->idpops_conn;
 
+    // Converte a velocidade para Gbps, caso necessário
     if (rc->speed != NULL_INT)
         new_edge->speed_gbps = rc->unit == 'G' ? (double) rc->speed : ((double) rc->speed/1024.0);
     
@@ -202,6 +216,7 @@ int insert_new_edge(Vertex* vrtx, const RegConn* rc){
 
     Edge *previous = (*begin);
 
+    // Percorre a lista encadeada até achar a posição ideal da nova aresta (ordenação ASC idpops_conn)
     while (previous->next != NULL && previous->next->idpops_conn < rc->idpops_conn)
         previous = previous->next;
 
@@ -212,7 +227,9 @@ int insert_new_edge(Vertex* vrtx, const RegConn* rc){
 }
 
 
-// Libera a memória das listas encadeadas dos grafos
+// Propósito: Liberar memória alocada dinâmicamente para as listas encadeadas dos vértices
+// Ponteiros: 
+//      adjacency_list: Vetor que possui n_vrtx listas encadeadas atreladas, que serão liberadas da memória
 void free_graph(Vertex* adjacency_list, int n_vrtx){
 
     for (int i = 0; i<n_vrtx; i ++){
@@ -229,13 +246,10 @@ void free_graph(Vertex* adjacency_list, int n_vrtx){
 }
 
 
-// Mostra os vértices e as suas respectivas arestas do grafo
-void print_graph(Vertex* adjacency_list, int n_vrtx){
+// Propósito: Mostrar os vértices e as suas respectivas arestas do grafo
+void print_graph(const Vertex* adjacency_list, int n_vrtx){
 
     for (int i = 0; i<n_vrtx; i++){
-
-        if (i >0)
-            printf("\n");
 
         Edge* current = adjacency_list[i].edges_begin;
 
@@ -244,12 +258,15 @@ void print_graph(Vertex* adjacency_list, int n_vrtx){
         while (current != NULL) {
             print_edge(current);
             current = current->next;
-        }        
+        } 
+        
+        printf("\n");
     }
 }
 
-// Mostra uma aresta do grafo
-void print_edge(Edge* edge){
+
+// Propósito: Mostrar uma aresta do grafo
+void print_edge(const Edge* edge){
 
     if (edge->idpops_conn != NULL_INT) printf(" %d ", edge->idpops_conn);
     else printf(" %s ", NULO_str);
@@ -260,8 +277,9 @@ void print_edge(Edge* edge){
 }
 
 
-// Retorna a posição do idpops no vetor de vértices (busca binária), ou -1 caso não exista
-int find_index(Vertex* adjacency_list, int n_vrtx, int idpops){
+// Propósito: Encontrar a posição do idpops no vetor de vértices (busca binária)
+// Retorno: Indice do idpops procurado ou -1 caso ele não esteja presente
+int find_index(const Vertex* adjacency_list, int n_vrtx, int idpops){
 
     int begin = 0;
     int end = n_vrtx - 1;
@@ -283,24 +301,26 @@ int find_index(Vertex* adjacency_list, int n_vrtx, int idpops){
 }
 
 
-// Verifica se o vértice já tem aresta para o idpops_conn
-int has_edge(Vertex* vrtx, int idpops_conn){
+// Propósito: Verificar se o vértice já possui uma aresta com o idpops_conn
+// Retorno: 1 se a aresta já existe, 0 se não existe
+int has_edge(const Vertex* vrtx, int idpops_conn){
 
     Edge* current = vrtx->edges_begin;
 
-    while (current != NULL){
-        if (current->idpops_conn == idpops_conn)
-            return 1;
-
+    while (current != NULL && current->idpops_conn < idpops_conn)
         current = current->next;
-    }
+    
 
-    return 0;
+    if (current == NULL || current->idpops_conn > idpops_conn)
+        return 0;
+
+    return 1;
 }
 
 
-// Retorna a velocidade da aresta em Mbps, ou NULL_INT caso seja nula
-int edge_speed_mbps(Edge* edge){
+// Propósito: Converter a velocidade de uma aresta de Gbps para Mbps
+// Retorno: Velocidade da aresta em Mbps, ou NULL_INT caso seja nula
+int edge_speed_mbps(const Edge* edge){
 
     if (edge->speed_gbps == NULL_INT)
         return NULL_INT;

@@ -5,9 +5,11 @@
 #include "reg_conn.h"
 
 
-// Escreve registro do arquivo conn em disco 
-// O fptr_conn tem que vir apontando para o primeiro byte do registro que será escrito no arquivo conn
-// O fptr_conn volta apontando para o primeiro byte do sucessor do registro que foi escrito no arquivo conn
+// Propósito: Escrever registro do arquivo conn em disco 
+// Ponteiros: 
+//      fptr_conn: Deve vir apontando para o primeiro byte do registro que será escrito no arquivo conn e ...
+//          volta apontando para o primeiro byte do sucessor do registro que será escrito no arquivo conn
+// Retorno: Algum enum CODES (OK, CONN_FILE_ERROR)
 int write_reg_conn(const RegConn* rc, FILE* fptr_conn){
 
     if (fptr_conn == NULL)
@@ -24,9 +26,12 @@ int write_reg_conn(const RegConn* rc, FILE* fptr_conn){
 }
 
 
-// Lê registro do arquivo conn do disco
-// O fptr_conn tem que vir apontando para o primeiro byte do registro que será lido do arquivo conn
-// O fptr_conn volta apontando para o primeiro byte do sucessor do registro que foi lido do arquivo conn
+// Propósito: Ler registro do arquivo conn em disco 
+// Ponteiros: 
+//      fptr_conn: Deve vir apontando para o primeiro byte do registro que será lido do arquivo conn e ...
+//          volta apontando para o primeiro byte do sucessor do registro que será lido do arquivo conn
+//      rc: Volta com o conteúdo do registro lido do disco
+// Retorno: Algum enum CODES (OK, OK_EMPTY, CONN_FILE_ERROR, EOF_CONN)
 int read_reg_conn(RegConn* rc, FILE* fptr_conn){
 
     if (fptr_conn == NULL)
@@ -54,7 +59,7 @@ int read_reg_conn(RegConn* rc, FILE* fptr_conn){
 }
 
 
-// Printa o registro para tela
+// Propósito: Printar o registro conn para tela
 void print_reg_conn(const RegConn* rc, int print_idpops){
 
     if (print_idpops == 1){
@@ -74,7 +79,8 @@ void print_reg_conn(const RegConn* rc, int print_idpops){
 }
 
 
-// Compara dois reg_conn, apenas em um critério, para usar na cmp_regconn
+// Propósito: Comparar dois registros conn de acordo com um criterio simbólico do enum FIELD
+// Retorno: 1 se o campo escolhido do rc1 for maior que o do rc2, -1 se for menor, e 0 se forem idênticos
 int cmp_regconn_field(const RegConn* rc1, const RegConn* rc2, const int criterion){
 
     switch (criterion){
@@ -92,7 +98,10 @@ int cmp_regconn_field(const RegConn* rc1, const RegConn* rc2, const int criterio
     }
 }
 
-// Compara dois reg_conn, seguindo varios critérios, para usar no qsort
+
+// Propósito: Comparar dois registros conn de acordo com uma série de critérios ordenados
+// Retorno: 1 se o registro a for maior que o registro b seguindo a ordem dos critérios providenciados ...
+// -1 se for menor e 0 se forem idênticos
 int cmp_regconn(const void *a, const void *b) {
 
     const RegConnCmp rpc1 = *(const RegConnCmp *)a;
@@ -112,7 +121,10 @@ int cmp_regconn(const void *a, const void *b) {
 }
 
 
-// Ordena um array de regconn de acordo com os criterios estabelidos
+// Propósito: Ordenar um array de regconn de acordo com os criterios estabelidos
+// Ponteiros: 
+//      rc_array: Vetor de regconn lidos do arquivo conn, volta ordenado de acordo com os critérios do criteria_array
+// Retorno: Algum enum CODES (OK, MEMORY_ERROR)
 int sort_reg_conn_array(RegConn* rc_array, int rc_array_len, int* criteria_array, int criteria_array_len){
 
     RegConnCmp* rcc_array = (RegConnCmp*) malloc(rc_array_len*sizeof(RegConnCmp));
@@ -120,6 +132,7 @@ int sort_reg_conn_array(RegConn* rc_array, int rc_array_len, int* criteria_array
     if (rcc_array == NULL)
         return return_with_error(MEMORY_ERROR, "sort_reg_conn", 0);
 
+    // Copia o reg_conn, os critérios e quantos critérios para cada um dos registros anteriores
     for (int i=0; i<rc_array_len; i++){
         rcc_array[i].rc = rc_array[i];
         rcc_array[i].criteria_array = criteria_array;
@@ -143,11 +156,14 @@ int sort_reg_conn_array(RegConn* rc_array, int rc_array_len, int* criteria_array
 }
 
 
-// Avança a leitura do arquivo conn até vir um registro não removido
+// Propósito: Avançar a leitura do arquivo conn até vir um registro não removido
+// Ponteiros: 
+//      fptr_conn: Deve vir apontando para o primeiro byte de um registro do arquivo conn ...
+//          volta apontando para o primeiro byte do sucessor do primeiro registro não removido encontrado no arquivo conn
+//      rc: Volta com o conteúdo do primeiro registro não removido encontrado
+// Retorno: Algum enum CODES (OK, CONN_FILE_ERROR, EOF_CONN)
 int next_conn(RegConn* rc, FILE* fptr_conn){
     int r;
     do { r = read_reg_conn(rc, fptr_conn); } while (r == OK_EMPTY);
     return r;
 }
-
-

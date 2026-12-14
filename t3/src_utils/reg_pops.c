@@ -5,9 +5,11 @@
 #include "reg_pops.h"
 
 
-// Escreve registro do arquivo pops em disco 
-// O fptr_pops tem que vir apontando para o primeiro byte do registro que será escrito no arquivo pops
-// O fptr_pops volta apontando para o primeiro byte do sucessor do registro que foi escrito no arquivo pops
+// Propósito: Escrever registro do arquivo pops em disco 
+// Ponteiros: 
+//      fptr_pops: Deve vir apontando para o primeiro byte do registro que será escrito no arquivo pops...
+//          volta apontando para o primeiro byte do sucessor do registro que será escrito no arquivo pops
+// Retorno: Algum enum CODES (OK, POPS_FILE_ERROR)
 int write_reg_pops(const RegPops* rp, FILE* fptr_pops){
 
     if (fptr_pops == NULL)
@@ -27,9 +29,12 @@ int write_reg_pops(const RegPops* rp, FILE* fptr_pops){
 }
 
 
-// Lê registro do arquivo pops do disco
-// O fptr_pops tem que vir apontando para o primeiro byte do registro que será lido do arquivo pops
-// O fptr_pops volta apontando para o primeiro byte do sucessor do registro que foi lido do arquivo pops
+// Propósito: Ler registro do arquivo pops em disco 
+// Ponteiros: 
+//      fptr_pops: Deve vir apontando para o primeiro byte do registro que será lido do arquivo pops...
+//          volta apontando para o primeiro byte do sucessor do registro que será lido do arquivo pops
+//      rp: Volta com o conteúdo do registro lido do disco
+// Retorno: Algum enum CODES (OK, OK_EMPTY, POPS_FILE_ERROR, EOF_POPS)
 int read_reg_pops(RegPops* rp, FILE* fptr_pops){
 
     if (fptr_pops == NULL)
@@ -82,7 +87,7 @@ int read_reg_pops(RegPops* rp, FILE* fptr_pops){
 }
 
 
-// Printa o registro pops para tela
+// Propósito: Printar o registro pops para tela
 void print_reg_pops(const RegPops* rp, char end_of_line){
 
     if (rp->idpops == NULL_INT) printf("%s ", NULO_str);
@@ -103,8 +108,9 @@ void print_reg_pops(const RegPops* rp, char end_of_line){
 }
 
 
-// Compara dois reg_pops, apenas em um critério, para usar na cmp_regpops
-int cmp_regpops_field(const RegPops* rp1, const RegPops* rp2, const int criterion){
+// Propósito: Comparar dois registros pops de acordo com um criterio simbólico do enum FIELD
+// Retorno: 1 se o campo escolhido do rp1 for maior que o do rp2, -1 se for menor, e 0 se forem idênticos
+int cmp_regpops_field(const RegPops* rp1, const RegPops* rp2, int criterion){
 
     switch (criterion){
         case IDPOPS:
@@ -121,8 +127,9 @@ int cmp_regpops_field(const RegPops* rp1, const RegPops* rp2, const int criterio
     }
 }
 
-
-// Compara dois reg_pops, seguindo varios critérios, para usar no qsort
+// Propósito: Comparar dois registros pops de acordo com uma série de critérios ordenados
+// Retorno: 1 se o registro a for maior que o registro b seguindo a ordem dos critérios providenciados ..
+// -1 se for menor e 0 se forem idênticos
 int cmp_regpops(const void *a, const void *b) {
 
     const RegPopsCmp rpc1 = *(const RegPopsCmp *)a;
@@ -143,7 +150,10 @@ int cmp_regpops(const void *a, const void *b) {
 }
 
 
-// Ordena um array de regpops de acordo com os criterios estabelidos
+// Propósito: Ordenar um array de regpops de acordo com os criterios estabelidos
+// Ponteiros: 
+//      rp_array: Vetor de regpops lidos do arquivo pops, volta ordenado de acordo com os critérios do criteria_array
+// Retorno: Algum enum CODES (OK, MEMORY_ERROR)
 int sort_reg_pops_array(RegPops* rp_array, int rp_array_len, int* criteria_array, int criteria_array_len){
 
     RegPopsCmp* rpc_array = (RegPopsCmp*) malloc(rp_array_len*sizeof(RegPopsCmp));
@@ -151,6 +161,7 @@ int sort_reg_pops_array(RegPops* rp_array, int rp_array_len, int* criteria_array
     if (rpc_array == NULL)
         return return_with_error(MEMORY_ERROR, "sort_reg_pops", 0);
 
+    // Copia o reg_pops, os critérios e quantos critérios para cada um dos registros anteriores
     for (int i=0; i<rp_array_len; i++){
         rpc_array[i].rp = rp_array[i];
         rpc_array[i].criteria_array = criteria_array;
@@ -173,7 +184,13 @@ int sort_reg_pops_array(RegPops* rp_array, int rp_array_len, int* criteria_array
     return OK;
 }
 
-// Avança a leitura do arquivo pops até vir um registro não removido
+
+// Propósito: Avançar a leitura do arquivo pops até vir um registro não removido
+// Ponteiros: 
+//      fptr_pops: Deve vir apontando para o primeiro byte de um registro do arquivo pops...
+//          volta apontando para o primeiro byte do sucessor do primeiro registro não removido encontrado no arquivo pops
+//      rp: Volta com o conteúdo do primeiro registro não removido encontrado
+// Retorno: Algum enum CODES (OK, POPS_FILE_ERROR, EOF_POPS)
 int next_pops(RegPops* rp, FILE* fptr_pops){
     int r;
     do { r = read_reg_pops(rp, fptr_pops); } while (r == OK_EMPTY);

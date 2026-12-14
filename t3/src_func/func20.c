@@ -4,7 +4,7 @@
 
 #include "func20.h"
 
-// Func grafos 4 (achar distância minima, fazendo uma parada obrigatória)
+// Propósito: Achar distância minima em um grafo, fazendo uma parada obrigatória
 void func20(){
 
     // Separa o comando em arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2 n
@@ -88,8 +88,9 @@ void func20(){
 }
 
 
-// Retorna o comprimento do caminho mínimo em Mbps entre dois pops passando pela parada, ou -1 caso não exista
-int shortest_path_with_stop(Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int idpops_stop){
+// Propósito: Calcular o comprimento do caminho mínimo em Mbps entre dois pops passando pela parada
+// Retorno: O comprimento do caminho em Mbps, ou -1 caso não exista
+int shortest_path_with_stop(const Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int idpops_stop){
 
     int source = find_index(adjacency_list, n_vrtx, idpops_source);
     int sink = find_index(adjacency_list, n_vrtx, idpops_sink);
@@ -113,8 +114,10 @@ int shortest_path_with_stop(Vertex* adjacency_list, int n_vrtx, int idpops_sourc
 }
 
 
-// Calcula a menor distância em Mbps da origem até cada vértice (NULL_INT para os inalcançáveis)
-void dijkstra(Vertex* adjacency_list, int n_vrtx, int source, int* dist){
+// Propósito: Calcular a menor distância em Mbps da origem até cada vértice
+// Ponteiros: 
+//      dist: Volta com a menor distância da origem até cada vértice (NULL_INT para os inalcançáveis)
+void dijkstra(const Vertex* adjacency_list, int n_vrtx, int source, int* dist){
 
     int done[n_vrtx];
 

@@ -15,11 +15,13 @@ enum COLORS {
     WHITE
 };
 
+
 typedef struct Edge {
     int idpops_conn;
     double speed_gbps;
     struct Edge* next;
 } Edge;
+
 
 typedef struct {
     RegPops rp;
@@ -29,13 +31,13 @@ typedef struct {
 
 
 int check_join(RegPops* rp, RegConn* rc, FILE* fptr_pops, FILE* fptr_conn, int premove);
+int build_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr_conn);
 int insert_new_edge(Vertex* vrtx, const RegConn* rc);
 void free_graph(Vertex* adjacency_list, int n_vrtx);
-void print_graph(Vertex* adjacency_list, int n_vrtx);
-int find_index(Vertex* adjacency_list, int n_vrtx, int idpops);
-int has_edge(Vertex* vrtx, int idpops_conn);
-int build_graph(Vertex* adjacency_list, int* n_vrtx, FILE* fptr_pops, FILE* fptr_conn);
-int edge_speed_mbps(Edge* edge);
-void print_edge(Edge* edge);
+void print_graph(const Vertex* adjacency_list, int n_vrtx);
+void print_edge(const Edge* edge);
+int find_index(const Vertex* adjacency_list, int n_vrtx, int idpops);
+int has_edge(const Vertex* vrtx, int idpops_conn);
+int edge_speed_mbps(const Edge* edge);
 
 #endif

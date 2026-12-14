@@ -25,14 +25,13 @@ typedef struct{
 }HeaderConn;
 
 
-HeaderPops create_header_pops();
-HeaderConn create_header_conn();
-int write_header_pops(const HeaderPops* header_pops, FILE* fptr_pops);
+
+int write_header_pops(const HeaderPops* hp, FILE* fptr_pops);
 int write_header_conn(const HeaderConn* hc, FILE* fptr_conn);
-int read_header_pops(HeaderPops* header_pops, FILE* fptr_pops);
+int read_header_pops(HeaderPops* hp, FILE* fptr_pops);
 int read_header_conn(HeaderConn* hc, FILE* fptr_conn);
-int initialize_pops_file(FILE** fptr_pops, char* filename_pops, HeaderPops* hp);
-int initialize_conn_file(FILE** fptr_conn, char* filename_conn, HeaderConn* hc);
+int initialize_pops_file(FILE** fptr_pops, const char* filename_pops, HeaderPops* hp);
+int initialize_conn_file(FILE** fptr_conn, const char* filename_conn, HeaderConn* hc);
 
 
 

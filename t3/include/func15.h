@@ -11,7 +11,7 @@
 #include "header.h"
 
 void func15();
-void func15_pops(char* entry_filename_bin, char* ordered_filename_bin, int* criteria, int criteria_len);
-void func15_conn(char* entry_filename_bin, char* ordered_filename_bin, int* criteria, int criteria_len);
+void func15_pops(const char* entry_filename_bin, const char* ordered_filename_bin, int* criteria, int criteria_len);
+void func15_conn(const char* entry_filename_bin, const char* ordered_filename_bin, int* criteria, int criteria_len);
 
 #endif

@@ -12,7 +12,7 @@
 #include "graphs.h"
 
 void func19();
-int max_flow(Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int* flow);
-int find_augmenting_path(int* residual, int n_vrtx, int source, int sink, int* parent);
+int max_flow(const Vertex* adjacency_list, int n_vrtx, int idpops_source, int idpops_sink, int* flow);
+int find_augmenting_path(const int* residual, int n_vrtx, int source, int sink, int* parent);
 
 #endif

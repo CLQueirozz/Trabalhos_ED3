@@ -25,8 +25,8 @@ int write_header_pops(const HeaderPoPs* header_pops, FILE* fptr_pops);
 int write_header_index(const HeaderIndex* header_index, FILE* fptr_index);
 int read_header_pops(HeaderPoPs* header_pops, FILE* fptr_pops);
 int read_header_index(HeaderIndex* header_index, FILE* fptr_index);
-int initialize_pops_file(FILE** fptr_pops, char* filename_pops, HeaderPoPs* hp, char* mode);
-int initialize_index_file(FILE** fptr_index, char* filename_index, HeaderIndex* hi, char* mode);
+int initialize_pops_file(FILE* fptr_pops, char* filename_pops, HeaderPoPs* hp, char* mode);
+int initialize_index_file(FILE* fptr_index, char* filename_index, HeaderIndex* hi, char* mode);
 
 
 #endif

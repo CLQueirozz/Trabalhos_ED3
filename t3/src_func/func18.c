@@ -4,7 +4,7 @@
 
 #include "func18.h"
 
-// Func grafos 2 (contar ciclos no grafo)
+// Propósito: Contar ciclos no grafo
 void func18(){
 
     // Separa o comando em arquivoEntrada1.bin nomeCampo1 arquivoEntrada2.bin nomeCampo2
@@ -70,8 +70,10 @@ void func18(){
 }
 
 
-// Conta os ciclos que começam e terminam no vértice origin, passando só por vértices de posição maior que a dele
-// Os vértices GRAY são os que estão no caminho atual
+// Propósito: Contar os ciclos que começam e terminam no vértice origin, passando só por vértices de posição maior que a dele
+// Ponteiros: 
+//      adjacency_list: Volta com as mesmas cores de antes (usa GRAY temporariamente para marcar o caminho atual)
+//      n_cycles: Volta incrementado com a quantidade de ciclos encontrados a partir da origem
 void count_cycles(Vertex* adjacency_list, int n_vrtx, int origin, int current, int path_len, int* n_cycles){
 
     Edge* edge = adjacency_list[current].edges_begin;

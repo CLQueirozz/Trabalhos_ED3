@@ -4,36 +4,13 @@
 
 #include "header.h"
 
-// Header pops default
-HeaderPops create_header_pops(){
 
-    HeaderPops hp;
-    hp.status = '0';
-    hp.next = HEADER_POPS_SIZE;
-    hp.stack = -1;
-    hp.num_pops = 0;
-    hp.removed_count = 0;
-
-    return hp;
-}
-
-// Header conn default
-HeaderConn create_header_conn(){
-
-    HeaderConn hc;
-    hc.status = '0';
-    hc.next = 0;
-    hc.stack = -1;
-    hc.pair_count = 0;
-    hc.removed_count = 0;
-
-    return hc;
-}
-
-// Escreve header do arquivo pops em disco
-// O fptr_pops pode vir apontando para qualquer lugar do arq pops
-// O fptr_pops volta apontando para o primeiro byte do primeiro registro do arq pops
-int write_header_pops(const HeaderPops* header_pops, FILE* fptr_pops){
+// Propósito: Escrever cabeçalho do arquivo pops em disco
+// Ponteiros: 
+//      fptr_pops: Pode vir apontando para qualquer lugar do arq pops e ...
+//      volta apontando para o primeiro byte do primeiro registro do arq pops
+// Retorno: Algum enum CODES (OK, POPS_FILE_ERROR)
+int write_header_pops(const HeaderPops* hp, FILE* fptr_pops){
 
     if (fptr_pops == NULL)
         return return_with_error(POPS_FILE_ERROR, "write_header_pops", 1);
@@ -41,17 +18,21 @@ int write_header_pops(const HeaderPops* header_pops, FILE* fptr_pops){
     // Volta para o primeiro byte do binário
     fseek(fptr_pops, 0, SEEK_SET);
 
-    fwrite(&(header_pops->status), CHAR_SIZE, 1, fptr_pops);
-    fwrite(&(header_pops->stack), LONG_INT_SIZE, 1, fptr_pops);
-    fwrite(&(header_pops->next), LONG_INT_SIZE, 1, fptr_pops);
-    fwrite(&(header_pops->removed_count), INT_SIZE, 1, fptr_pops);
-    fwrite(&(header_pops->num_pops), INT_SIZE, 1, fptr_pops);
+    fwrite(&(hp->status), CHAR_SIZE, 1, fptr_pops);
+    fwrite(&(hp->stack), LONG_INT_SIZE, 1, fptr_pops);
+    fwrite(&(hp->next), LONG_INT_SIZE, 1, fptr_pops);
+    fwrite(&(hp->removed_count), INT_SIZE, 1, fptr_pops);
+    fwrite(&(hp->num_pops), INT_SIZE, 1, fptr_pops);
 
     return OK;
 }
 
-// Escreve header no arquivo conn
-// Obs: fptr_conn irá voltar apontando para o primeiro byte do primeiro registro!!!
+
+// Propósito: Escrever cabeçalho do arquivo conn em disco
+// Ponteiros: 
+//      fptr_conn: Pode vir apontando para qualquer lugar do arq conn e ...
+//      volta apontando para o primeiro byte do primeiro registro do arq conn
+// Retorno: Algum enum CODES (OK, CONN_FILE_ERROR)
 int write_header_conn(const HeaderConn* hc, FILE* fptr_conn){
     if (fptr_conn == NULL)
         return return_with_error(CONN_FILE_ERROR, "write_header_conn", 1);
@@ -68,10 +49,15 @@ int write_header_conn(const HeaderConn* hc, FILE* fptr_conn){
 }
 
 
-// Lê header do arquivo pops do disco
-// O fptr_pops pode vir apontando para qualquer lugar do arq pops
-// O fptr_pops volta apontando para o primeiro byte do primeiro registro do arq pops
-int read_header_pops(HeaderPops* header_pops, FILE* fptr_pops){
+// Propósito: 
+//      Ler cabeçalho do arquivo pops em disco
+//      Verificar consistência do arquivo pops
+// Ponteiros: 
+//      fptr_pops: Pode vir apontando para qualquer lugar do arq pops e ...
+//      volta apontando para o primeiro byte do primeiro registro do arq pops
+//      hp: Volta com o conteúdo do cabeçalho em disco, caso ele esteja consistente
+// Retorno: Algum enum CODES (OK, POPS_FILE_ERROR, INCONSISTENT_POPS_ERROR)
+int read_header_pops(HeaderPops* hp, FILE* fptr_pops){
 
     if (fptr_pops == NULL)
         return return_with_error(POPS_FILE_ERROR, "read_header_pops", 1);
@@ -79,23 +65,28 @@ int read_header_pops(HeaderPops* header_pops, FILE* fptr_pops){
     // Volta para o primeiro byte do binário
     fseek(fptr_pops, 0, SEEK_SET);
 
-    fread(&(header_pops->status), CHAR_SIZE, 1, fptr_pops);
+    fread(&(hp->status), CHAR_SIZE, 1, fptr_pops);
 
-    if (header_pops->status == '0') 
+    if (hp->status == '0') 
         return return_with_error(INCONSISTENT_POPS_ERROR, "read_header_pops", 2);
 
-    fread(&(header_pops->stack), LONG_INT_SIZE, 1, fptr_pops);
-    fread(&(header_pops->next), LONG_INT_SIZE, 1, fptr_pops);
-    fread(&(header_pops->removed_count), INT_SIZE, 1, fptr_pops);
-    fread(&(header_pops->num_pops), INT_SIZE, 1, fptr_pops);
+    fread(&(hp->stack), LONG_INT_SIZE, 1, fptr_pops);
+    fread(&(hp->next), LONG_INT_SIZE, 1, fptr_pops);
+    fread(&(hp->removed_count), INT_SIZE, 1, fptr_pops);
+    fread(&(hp->num_pops), INT_SIZE, 1, fptr_pops);
 
     return OK;
 }
 
 
-// Lê header do arquivo conn do disco
-// O fptr_conn pode vir apontando para qualquer lugar do arq conn
-// O fptr_conn volta apontando para o primeiro byte do primeiro registro do arq conn
+// Propósito: 
+//      Ler cabeçalho do arquivo conn em disco
+//      Verificar consistência do arquivo conn
+// Ponteiros: 
+//      fptr_conn: Pode vir apontando para qualquer lugar do arq conn e ...
+//      volta apontando para o primeiro byte do primeiro registro do arq conn
+//      hc: Volta com o conteúdo do cabeçalho em disco, caso ele esteja consistente
+// Retorno: Algum enum CODES (OK, CONN_FILE_ERROR, INCONSISTENT_CONN_ERROR)
 int read_header_conn(HeaderConn* hc, FILE* fptr_conn){
 
     if (fptr_conn == NULL)
@@ -117,10 +108,14 @@ int read_header_conn(HeaderConn* hc, FILE* fptr_conn){
 }
 
 
-// Abre o arquivo pops e o arquivo conn e lê os headers
-// O fptr_pops não deve vir atrelado a algum arquivo já aberto
-// O fptr_pops volta apontando para o primeiro byte do primeiro registro do arq pops
-int initialize_pops_file(FILE** fptr_pops, char* filename_pops, HeaderPops* hp){
+// Propósito: 
+//      Abrir o arquivo pops para leitura 
+// Ponteiros: 
+//      fptr_pops: Não deve vir atrelado a algum arquivo já aberto e ...
+//      volta apontando para o primeiro byte do primeiro registro do arq pops
+//      hp: Volta com o conteúdo do cabeçalho em disco, caso ele esteja consistente
+// Retorno: Algum enum CODES (OK, ERROR, POPS_FILE_ERROR)
+int initialize_pops_file(FILE** fptr_pops, const char* filename_pops, HeaderPops* hp){
     
     *fptr_pops = fopen(filename_pops, "rb");
     if (*fptr_pops == NULL) 
@@ -133,17 +128,21 @@ int initialize_pops_file(FILE** fptr_pops, char* filename_pops, HeaderPops* hp){
 }
 
 
-// Abre o arquivo de conn, se necessário lê o header e marca-o como inconsitente
-// O fptr_conn não deve vir atrelado a algum arquivo já aberto
-// O fptr_conn volta apontando para o primeiro byte do primeiro registro do arq conn
-int initialize_conn_file(FILE** fptr_conn, char* filename_conn, HeaderConn* hc){
+// Propósito: 
+//      Abrir o arquivo conn para leitura 
+// Ponteiros: 
+//      fptr_conn: Não deve vir atrelado a algum arquivo já aberto e ...
+//      volta apontando para o primeiro byte do primeiro registro do arq conn
+//      hc: Volta com o conteúdo do cabeçalho em disco, caso ele esteja consistente
+// Retorno: Algum enum CODES (OK, ERROR, CONN_FILE_ERROR)
+int initialize_conn_file(FILE** fptr_conn, const char* filename_conn, HeaderConn* hc){
     
     *fptr_conn = fopen(filename_conn, "rb");
     if (*fptr_conn == NULL) 
-        return return_with_error(CONN_FILE_ERROR, "initialize_conn_file", 1);
+        return return_with_error(CONN_FILE_ERROR, "initialize_conn_file", 0);
 
     if (read_header_conn(hc, *fptr_conn) >= ERROR)
-        return return_with_error(ERROR, "initialize_conn_file", 2);
+        return return_with_error(ERROR, "initialize_conn_file", 1);
 
     return OK;
 }
